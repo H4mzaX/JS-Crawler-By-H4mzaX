@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>H4mzaX Security Scanner</title>
+</head>
+<body>
+    <div class="scanner">
+        <!-- Compact Header -->
+        <header class="scanner-overlay__header">
+            <div class="header-content">
+                <div class="title-section">
+                    <svg width="24" height="24" viewBox="0 0 100 100" class="logo">
+                        <defs>
+                            <linearGradient id="logoGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+                                <stop offset="0%" style="stop-color:#667eea"/>
+                                <stop offset="100%" style="stop-color:#764ba2"/>
+                            </linearGradient>
+                        </defs>
+                        <rect width="100" height="100" rx="20" fill="url(#logoGradient)"/>
+                        <text x="50" y="65" text-anchor="middle" fill="white" font-size="36" font-weight="bold">H</text>
+                    </svg>
+                    <div class="title-text">
+                        <h1 class="scanner-overlay__title">H4mzaX</h1>
+                        <span class="scanner-subtitle">JS Security Scanner</span>
+                    </div>
+                    <span id="scan-status" class="scan-status-badge"></span>
+                </div>
+                
+                <!-- Quick Stats -->
+                <div class="quick-stats">
+                    <div class="stat-compact">
+                        <span class="stat-value" id="scanned-count">0</span>
+                        <span class="stat-label">Scripts</span>
+                    </div>
+                    <div class="stat-compact">
+                        <span class="stat-value" id="findings-count">0</span>
+                        <span class="stat-label">Issues</span>
+                    </div>
+                    <div class="stat-compact">
+                        <span class="stat-value" id="current-domain">-</span>
+                        <span class="stat-label">Domain</span>
+                    </div>
+                </div>
+                
+                <!-- Action Menu -->
+                <div class="action-menu">
+                    <button id="action-menu-toggle" class="btn btn--ghost menu-toggle">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+                            <path d="M12,16A2,2 0 0,1 14,18A2,2 0 0,1 12,20A2,2 0 0,1 10,18A2,2 0 0,1 12,16M12,10A2,2 0 0,1 14,12A2,2 0 0,1 12,14A2,2 0 0,1 10,12A2,2 0 0,1 12,10M12,4A2,2 0 0,1 14,6A2,2 0 0,1 12,8A2,2 0 0,1 10,6A2,2 0 0,1 12,4Z"/>
+                        </svg>
+                    </button>
+                    <div class="action-menu-dropdown" id="action-menu-dropdown">
+                        <button id="filters-toggle" class="menu-item">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
+                                <path d="M14,12V19.88C14.04,20.18 13.94,20.5 13.71,20.71C13.32,21.1 12.69,21.1 12.3,20.71L10.29,18.7C10.06,18.47 9.96,18.16 10,17.87V12H9.97L4.21,4.62C3.87,4.19 3.95,3.56 4.38,3.22C4.57,3.08 4.78,3 5,3V3H19V3C19.22,3 19.43,3.08 19.62,3.22C20.05,3.56 20.13,4.19 19.79,4.62L14.03,12H14Z"/>
+                            </svg>
+                            <span>Show Filters</span>
+                        </button>
+                        <button id="rescan-button" class="menu-item">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
+                                <path d="M12 4V1L8 5l4 4V6c3.31 0 6 2.69 6 6 0 1.01-.25 1.97-.7 2.8l1.46 1.46C19.54 15.03 20 13.57 20 12c0-4.42-3.58-8-8-8zm0 14c-3.31 0-6-2.69-6-6 0-1.01.25-1.97.7-2.8L5.24 7.74C4.46 8.97 4 10.43 4 12c0 4.42 3.58 8 8 8v3l4-4-4-4v3z"/>
+                            </svg>
+                            <span>Force Rescan</span>
+                        </button>
+                        <button id="toggle-all-button" class="menu-item">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
+                                <path d="M7 14l5-5 5 5z"/>
+                            </svg>
+                            <span>Expand All</span>
+                        </button>
+                        <button id="export-button" class="menu-item" disabled>
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
+                                <path d="M14,2H6A2,2 0 0,0 4,4V20A2,2 0 0,0 6,22H18A2,2 0 0,0 20,20V8L14,2M18,20H6V4H13V9H18V20Z"/>
+                            </svg>
+                            <span>Export JSON</span>
+                        </button>
+                        <div class="menu-divider"></div>
+                        <button id="close-button" class="menu-item menu-item--danger">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
+                                <path d="M19,6.41L17.59,5L12,10.59L6.41,5L5,6.41L10.59,12L5,17.59L6.41,19L12,13.41L17.59,19L19,17.59L13.41,12L19,6.41Z"/>
+                            </svg>
+                            <span>Close Scanner</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </header>
+        
+        <!-- Compact Filters -->
+        <div class="filters-panel" id="advanced-filters">
+            <div class="filters-content">
+                <div class="filter-row">
+                    <div class="filter-group">
+                        <span class="filter-group-label">Content Types:</span>
+                        <div class="filter-chips">
+                            <label class="filter-chip">
+                                <input type="checkbox" id="filter-secrets" checked>
+                                <span class="chip-text">Secrets</span>
+                            </label>
+                            <label class="filter-chip">
+                                <input type="checkbox" id="filter-endpoints" checked>
+                                <span class="chip-text">Endpoints</span>
+                            </label>
+                            <label class="filter-chip">
+                                <input type="checkbox" id="filter-subdomains" checked>
+                                <span class="chip-text">Subdomains</span>
+                            </label>
+                            <label class="filter-chip">
+                                <input type="checkbox" id="filter-xss" checked>
+                                <span class="chip-text">XSS Sinks</span>
+                            </label>
+                        </div>
+                    </div>
+                    <div class="filter-group">
+                        <span class="filter-group-label">Severity:</span>
+                        <div class="severity-chips">
+                            <button class="severity-chip active" data-severity="all">All</button>
+                            <button class="severity-chip severity-high" data-severity="high">High</button>
+                            <button class="severity-chip severity-medium" data-severity="medium">Med</button>
+                            <button class="severity-chip severity-low" data-severity="low">Low</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Progress Bar -->
+        <div id="progress-container" class="progress-container" style="display: none;">
+            <div class="progress-bar-outline">
+                <div class="progress-bar-inner" id="progress-bar"></div>
+            </div>
+            <span class="progress-text" id="progress-text">Initializing scan...</span>
+        </div>
+        
+        <!-- Results -->
+        <main class="scanner-overlay__results" id="results-container">
+            <!-- Dynamic content will be populated here -->
+        </main>
+        
+        <!-- No Results -->
+        <div id="no-results" class="no-results" style="display: none;">
+            <div class="no-results-content">
+                <svg width="64" height="64" viewBox="0 0 24 24" fill="currentColor">
+                    <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/>
+                </svg>
+                <h3>No Security Issues Found</h3>
+                <p>The current page appears to be secure. No sensitive data or secrets were detected.</p>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Source Viewer Modal -->
+    <div id="context-modal" class="modal" style="display: none;">
+        <div class="modal-content-source-viewer">
+            <div class="modal-header">
+                <h3 id="modal-title">Source Viewer</h3>
+                <button class="modal-close" id="modal-close">&times;</button>
+            </div>
+            <div class="source-viewer">
+                <div class="file-browser" id="file-browser">
+                    <!-- Dynamic file tree -->
+                </div>
+                <div class="code-viewer">
+                    <div class="code-header">
+                        <span id="current-file">No file selected</span>
+                        <div class="button-group">
+                            <button class="btn--copy" id="copy-code">
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
+                                    <path d="M16 1H4c-1.1 0-2 .9-2 2v14h2V3h12V1zm3 4H8c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h11c1.1 0 2-.9 2-2V7c0-1.1-.9-2-2-2zm0 16H8V7h11v14z"/>
+                                </svg>
+                                Copy
+                            </button>
+                        </div>
+                    </div>
+                    <pre><code id="code-content">Select a file to view its content</code></pre>
+                </div>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

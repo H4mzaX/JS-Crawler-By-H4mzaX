@@ -1,0 +1,53 @@
+{
+  "manifest_version": 3,
+  "name": "H4mzaX",
+  "version": "2.0.0",
+  "description": "Advanced JavaScript reconnaissance tool for bug bounty hunters.",
+  "permissions": [
+    "activeTab",
+    "scripting",
+    "storage",
+    "tabs",
+    "unlimitedStorage",
+    "webNavigation",
+    "offscreen"
+  ],
+  "host_permissions": [
+    "<all_urls>"
+  ],
+  "options_page": "src/options/options.html",
+  "action": {
+    "default_title": "H4mzaX",
+    "default_popup": "src/popup/popup-modern.html"
+  },
+  "background": {
+    "service_worker": "src/background.js",
+    "type": "module"
+  },
+  "icons": {
+    "16": "src/icons/icon-16.png",
+    "48": "src/icons/icon-48.png",
+    "128": "src/icons/icon-128.png"
+  },
+  "web_accessible_resources": [
+    {
+      "resources": [
+        "src/overlay/*",
+        "src/utils/*",
+        "src/engines/*",
+        "src/parsers/*",
+        "src/monitors/*",
+        "src/visualizer/*"
+      ],
+      "matches": [
+        "<all_urls>"
+      ]
+    }
+  ],
+  "browser_specific_settings": {
+    "gecko": {
+      "id": "@h4mzax",
+      "strict_min_version": "109.0"
+    }
+  }
+}

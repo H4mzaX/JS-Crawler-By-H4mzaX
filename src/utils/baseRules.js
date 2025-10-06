@@ -1,0 +1,117 @@
+// Rules based on the original JSRecon Buddy rules.js file
+// These are the core rules that provide baseline detection
+
+export const secretRules = [
+  {
+    id: "1password-secret-key",
+    description: "Uncovered a possible 1Password secret key, potentially compromising access to secrets in vaults.",
+    regex: /\bA3-[A-Z0-9]{6}-(?:(?:[A-Z0-9]{11})|(?:[A-Z0-9]{6}-[A-Z0-9]{5}))-[A-Z0-9]{5}-[A-Z0-9]{5}-[A-Z0-9]{5}\b/g,
+    entropy: 3.8,
+    group: 0,
+  },
+  {
+    id: "aws-access-token",
+    description: "Identified a pattern that may indicate AWS credentials, risking unauthorized cloud resource access and data breaches on AWS platforms.",
+    regex: /\b((?:A3T[A-Z0-9]|AKIA|ASIA|ABIA|ACCA)[A-Z2-7]{16})\b/g,
+    entropy: 3,
+    group: 1,
+  },
+  {
+    id: "azure-ad-client-secret",
+    description: "Azure AD Client Secret",
+    regex: /(?:^|['"`\s>=:(,])([a-zA-Z0-9_~.]{3}\dQ~[a-zA-Z0-9_~.-]{31,34})(?:$|['"`\s<),])/g,
+    entropy: 3,
+    group: 1,
+  },
+  {
+    id: "github-personal-access-token",
+    description: "Found a GitHub Personal Access Token, potentially allowing unauthorized repository access and sensitive content exposure.",
+    regex: /\b((?:ghp|gho|ghu|ghs|ghr)_[A-Za-z0-9_]{36,255})\b/g,
+    entropy: 3.5,
+    group: 1,
+  },
+  {
+    id: "google-api-key",
+    description: "Discovered a Google API key, which could lead to unauthorized access to Google services and data exposure.",
+    regex: /\b(AIza[0-9A-Za-z\\-_]{35})\b/g,
+    entropy: 3.5,
+    group: 1,
+  },
+  {
+    id: "openai-api-key",
+    description: "Detected an OpenAI API key, potentially compromising AI service access and exposing usage or data.",
+    regex: /\b(sk-[a-zA-Z0-9]{20}T3BlbkFJ[a-zA-Z0-9]{20})\b/g,
+    entropy: 4.5,
+    group: 1,
+  },
+  {
+    id: "slack-bot-token",
+    description: "Discovered a Slack Bot token, risking unauthorized access to Slack workspaces and private communications.",
+    regex: /\b(xoxb-[0-9]{10,13}-[0-9]{10,13}-[a-zA-Z0-9]{24})\b/g,
+    entropy: 4,
+    group: 1,
+  },
+  {
+    id: "stripe-api-key",
+    description: "Found a Stripe API key, potentially compromising payment processing and exposing sensitive financial data.",
+    regex: /\b((?:sk|pk)_(?:test|live)_[0-9a-zA-Z]{10,32})\b/g,
+    entropy: 3.5,
+    group: 1,
+  },
+  {
+    id: "generic-api-key",
+    description: "Detected a generic API key pattern, which may represent access credentials to various services.",
+    regex: /(?:^|[^a-zA-Z0-9])([a-zA-Z0-9_-]*(?:api[_-]?key|apikey|auth[_-]?token)[a-zA-Z0-9_-]*['"\s]*[:=]['"\s]*[a-zA-Z0-9_-]{16,64})(?:[^a-zA-Z0-9]|$)/gi,
+    entropy: 3,
+    group: 1,
+  },
+  {
+    id: "jwt-token",
+    description: "JSON Web Token (JWT) detected, potentially containing sensitive user information or access credentials.",
+    regex: /\b(eyJ[A-Za-z0-9_-]*\.eyJ[A-Za-z0-9_-]*\.(?:[A-Za-z0-9_-]*)?)\b/g,
+    entropy: 4,
+    group: 1,
+  },
+  {
+    id: "database-connection-string",
+    description: "Database connection string found, potentially exposing database credentials and connection details.",
+    regex: /(mongodb|mysql|postgresql|redis|sqlite):\/\/[^\s;]+/gi,
+    entropy: 3,
+    group: 0,
+  },
+  {
+    id: "email-credentials",
+    description: "Email credentials pattern detected, potentially compromising email service access.",
+    regex: /(?:smtp|mail|email)[_-]?(?:user|pass|password|auth)[_-]*[:=]\s*['"]?[^'"\s\n]+['"]?/gi,
+    entropy: 2.5,
+    group: 0,
+  },
+  {
+    id: "ftp-credentials", 
+    description: "FTP credentials detected, potentially allowing unauthorized file server access.",
+    regex: /ftp:\/\/[^:]+:[^@]+@[^\/\s]+/gi,
+    entropy: 3,
+    group: 0,
+  },
+  {
+    id: "ssh-private-key",
+    description: "SSH private key detected, potentially compromising server access and secure communications.",
+    regex: /-----BEGIN (?:RSA |OPENSSH |DSA |EC |PGP )?PRIVATE KEY-----/g,
+    entropy: 4,
+    group: 0,
+  },
+  {
+    id: "password-in-url",
+    description: "Password embedded in URL, potentially exposing authentication credentials.",
+    regex: /(?:https?|ftp):\/\/[^:\/\s]+:[^@\/\s]+@[^\/\s]+/g,
+    entropy: 3,
+    group: 0,
+  },
+  {
+    id: "high-entropy-string",
+    description: "High entropy string detected, potentially indicating encoded secrets or cryptographic material.",
+    regex: /(?:^|[^a-zA-Z0-9])([a-zA-Z0-9+\/]{40,})(?:[^a-zA-Z0-9]|$)/g,
+    entropy: 4.2,
+    group: 1,
+  }
+];

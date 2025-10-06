@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>JS Recon Buddy Advanced - Settings</title>
+    <link rel="stylesheet" href="options.css">
+</head>
+<body>
+    <div class="options-container">
+        <header class="header">
+            <div class="header-content">
+                <img src="../icons/icon-48.png" alt="JS Recon Buddy" class="logo">
+                <div class="title-section">
+                    <h1>JS Recon Buddy Advanced</h1>
+                    <div class="version">Settings & Configuration</div>
+                </div>
+            </div>
+        </header>
+
+        <main class="main-content">
+            <div class="settings-grid">
+                <!-- Scanning Options -->
+                <section class="settings-section">
+                    <h2>Scanning Options</h2>
+                    <div class="setting-item">
+                        <label>
+                            <input type="checkbox" id="enableSecretScanning" checked>
+                            <span class="checkmark"></span>
+                            Enable secret detection
+                        </label>
+                        <p class="setting-description">Scan for API keys, tokens, and other sensitive data</p>
+                    </div>
+                    <div class="setting-item">
+                        <label>
+                            <input type="checkbox" id="enableASTAnalysis" checked>
+                            <span class="checkmark"></span>
+                            Enable AST analysis
+                        </label>
+                        <p class="setting-description">Perform deep code structure analysis</p>
+                    </div>
+                    <div class="setting-item">
+                        <label>
+                            <input type="checkbox" id="enableFrameworkDetection" checked>
+                            <span class="checkmark"></span>
+                            Enable framework detection
+                        </label>
+                        <p class="setting-description">Identify JavaScript frameworks and libraries</p>
+                    </div>
+                    <div class="setting-item">
+                        <label>
+                            <input type="checkbox" id="enableDependencyAnalysis" checked>
+                            <span class="checkmark"></span>
+                            Enable dependency analysis
+                        </label>
+                        <p class="setting-description">Analyze module dependencies and relationships</p>
+                    </div>
+                </section>
+
+                <!-- Performance Settings -->
+                <section class="settings-section">
+                    <h2>Performance Settings</h2>
+                    <div class="setting-item">
+                        <label for="maxConcurrentScans">Max concurrent scans:</label>
+                        <input type="range" id="maxConcurrentScans" min="1" max="10" value="3" class="slider">
+                        <span id="concurrentScansValue">3</span>
+                    </div>
+                    <div class="setting-item">
+                        <label for="cacheExpiration">Cache expiration (minutes):</label>
+                        <input type="range" id="cacheExpiration" min="5" max="120" value="15" class="slider">
+                        <span id="cacheExpirationValue">15</span>
+                    </div>
+                    <div class="setting-item">
+                        <label>
+                            <input type="checkbox" id="enableOffscreenProcessing" checked>
+                            <span class="checkmark"></span>
+                            Enable offscreen processing
+                        </label>
+                        <p class="setting-description">Use dedicated worker for CPU-intensive tasks</p>
+                    </div>
+                </section>
+
+                <!-- UI Preferences -->
+                <section class="settings-section">
+                    <h2>UI Preferences</h2>
+                    <div class="setting-item">
+                        <label for="overlayPosition">Overlay position:</label>
+                        <select id="overlayPosition" class="select">
+                            <option value="top-right">Top Right</option>
+                            <option value="top-left">Top Left</option>
+                            <option value="bottom-right">Bottom Right</option>
+                            <option value="bottom-left">Bottom Left</option>
+                        </select>
+                    </div>
+                    <div class="setting-item">
+                        <label for="overlayOpacity">Overlay opacity:</label>
+                        <input type="range" id="overlayOpacity" min="50" max="100" value="95" class="slider">
+                        <span id="overlayOpacityValue">95%</span>
+                    </div>
+                    <div class="setting-item">
+                        <label>
+                            <input type="checkbox" id="enableAnimations" checked>
+                            <span class="checkmark"></span>
+                            Enable animations
+                        </label>
+                        <p class="setting-description">Show smooth transitions and loading animations</p>
+                    </div>
+                </section>
+
+                <!-- Security Settings -->
+                <section class="settings-section">
+                    <h2>Security Settings</h2>
+                    <div class="setting-item">
+                        <label for="secretSensitivity">Secret detection sensitivity:</label>
+                        <select id="secretSensitivity" class="select">
+                            <option value="low">Low (fewer false positives)</option>
+                            <option value="medium" selected>Medium (balanced)</option>
+                            <option value="high">High (more thorough)</option>
+                        </select>
+                    </div>
+                    <div class="setting-item">
+                        <label>
+                            <input type="checkbox" id="validateSecrets" checked>
+                            <span class="checkmark"></span>
+                            Validate detected secrets
+                        </label>
+                        <p class="setting-description">Perform additional validation on found secrets</p>
+                    </div>
+                    <div class="setting-item">
+                        <label>
+                            <input type="checkbox" id="enableEntropyCheck" checked>
+                            <span class="checkmark"></span>
+                            Enable entropy analysis
+                        </label>
+                        <p class="setting-description">Use entropy analysis for secret detection</p>
+                    </div>
+                </section>
+
+                <!-- Data Management -->
+                <section class="settings-section">
+                    <h2>Data Management</h2>
+                    <div class="setting-item">
+                        <label>
+                            <input type="checkbox" id="autoExport">
+                            <span class="checkmark"></span>
+                            Auto-export findings
+                        </label>
+                        <p class="setting-description">Automatically export scan results to downloads</p>
+                    </div>
+                    <div class="setting-item">
+                        <label for="exportFormat">Export format:</label>
+                        <select id="exportFormat" class="select">
+                            <option value="json" selected>JSON</option>
+                            <option value="csv">CSV</option>
+                            <option value="xml">XML</option>
+                            <option value="txt">Text</option>
+                        </select>
+                    </div>
+                    <div class="setting-item">
+                        <button id="clearAllData" class="button button-danger">Clear All Data</button>
+                        <p class="setting-description">Remove all cached results and settings</p>
+                    </div>
+                </section>
+            </div>
+        </main>
+
+        <footer class="footer">
+            <div class="footer-content">
+                <button id="saveSettings" class="button button-primary">Save Settings</button>
+                <button id="resetSettings" class="button button-secondary">Reset to Defaults</button>
+                <div class="status-message" id="statusMessage"></div>
+            </div>
+        </footer>
+    </div>
+
+    <script src="options.js"></script>
+</body>
+</html>
