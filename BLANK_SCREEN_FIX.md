@@ -69,4 +69,4 @@ async function isScannable(url) {
 }
 ```
 
-The **H4mzaX extension is now fully functional** with the same speed and capabilities as the original JS Recon Buddy, but with custom branding and domain-focused scanning! 🔍✨
+The **H4mzaX extension is now fully functional** with the same speed and capabilities as the original JS Crawler By H4mzaX, but with custom branding and domain-focused scanning! 🔍✨

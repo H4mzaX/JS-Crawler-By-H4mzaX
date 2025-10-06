@@ -59,7 +59,7 @@ export async function initializePopup() {
   [activeTab] = await chrome.tabs.query({ active: true, currentWindow: true });
 
   if (!activeTab || !activeTab.id) {
-    console.error("[JS Recon Buddy] Could not get active tab.");
+    console.error("[JS Crawler By H4mzaX] Could not get active tab.");
     return;
   }
 
@@ -160,7 +160,7 @@ export async function loadAndRenderSecrets(tab, isScannable = true) {
   chrome.storage.local.get(pageKey).then(data => {
     renderContent(data[pageKey], findingsList, isScannable);
   }).catch(error => {
-    console.warn("[JS Recon Buddy] Error fetching local data:", error);
+    console.warn("[JS Crawler By H4mzaX] Error fetching local data:", error);
     findingsList.innerHTML = '<div class="no-findings"><span>Error loading findings.</span></div>';
   });
 }
@@ -262,7 +262,7 @@ export function renderContent(storedData, findingsList, isScannable = true) {
         const viewerUrl = chrome.runtime.getURL('src/source-viewer/source-viewer.html');
         const fullContent = contentMap[finding.source];
         if (!fullContent) {
-          console.warn("[JS Recon Buddy] Could not find content for source:", finding.source);
+          console.warn("[JS Crawler By H4mzaX] Could not find content for source:", finding.source);
           return;
         }
 

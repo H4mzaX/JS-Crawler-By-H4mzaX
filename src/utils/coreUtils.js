@@ -107,7 +107,7 @@ export function isUrlExcluded(url, excludedList) {
         if (url.includes(pattern)) return true;
       }
     } catch (e) {
-      console.warn(`[JS Recon Buddy] Invalid Regex in exclusion list: ${pattern}`);
+      console.warn(`[JS Crawler By H4mzaX] Invalid Regex in exclusion list: ${pattern}`);
     }
   }
   return false;

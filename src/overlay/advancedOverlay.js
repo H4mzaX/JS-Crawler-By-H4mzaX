@@ -1,5 +1,5 @@
 /**
- * @fileoverview Advanced Overlay UI for JS Recon Buddy
+ * @fileoverview Advanced Overlay UI for JS Crawler By H4mzaX
  * Enhanced overlay with visualization, advanced filtering, real-time monitoring,
  * and interactive analysis features
  */
@@ -167,7 +167,7 @@ export class AdvancedOverlay {
         <div class="header-left">
           <h1 class="overlay-title">
             <span class="title-icon">🔍</span>
-            JS Recon Buddy Advanced
+            JS Crawler By H4mzaX Advanced
           </h1>
           <div class="header-info">
             <span class="url-info">${window.location.hostname}</span>

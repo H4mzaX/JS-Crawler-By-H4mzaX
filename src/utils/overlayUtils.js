@@ -18,7 +18,7 @@ export async function copyTextToClipboard(textToCopy) {
     try {
       document.execCommand('copy');
     } catch (err) {
-      console.error("[JS Recon Buddy] Fallback copy failed", err);
+      console.error("[JS Crawler By H4mzaX] Fallback copy failed", err);
     } finally {
       document.body.removeChild(textArea);
     }
@@ -100,7 +100,7 @@ export async function getCachedResults(key, maxAgeMs) {
   const cacheAge = now - cachedData.timestamp;
 
   if (cacheAge > maxAgeMs) {
-    console.log(`[JS Recon Buddy] Cache for key "${key}" is expired.`);
+    console.log(`[JS Crawler By H4mzaX] Cache for key "${key}" is expired.`);
     chrome.runtime.sendMessage({
       type: 'CLEAR_STALE_CACHE',
       cacheKeyPrefix: key,
@@ -158,14 +158,14 @@ export async function setCachedResults(key, results, contentMap, maxCacheSizeByt
   const estimatedSize = new Blob([JSON.stringify(dataToCache)]).size;
 
   if (estimatedSize > maxCacheSizeBytes) {
-    console.warn(`[JS Recon Buddy] Total cache size (${Math.round(estimatedSize / 1024)} KB) exceeds limit. Caching results without source content.`);
+    console.warn(`[JS Crawler By H4mzaX] Total cache size (${Math.round(estimatedSize / 1024)} KB) exceeds limit. Caching results without source content.`);
     dataToCache.contentMap = {};
   }
 
   try {
     await chrome.storage.local.set({ [key]: dataToCache });
   } catch (error) {
-    console.warn(`[JS Recon Buddy] Failed to set cache for ${key}, even after size reduction:`, error);
+    console.warn(`[JS Crawler By H4mzaX] Failed to set cache for ${key}, even after size reduction:`, error);
   }
 }
 
@@ -177,7 +177,7 @@ export async function setCachedResults(key, results, contentMap, maxCacheSizeByt
  */
 export function updateOverlayHeader(statusElement, titleText, scanType = 'else') {
   if (!statusElement) {
-    console.warn("[JS Recon Buddy] Cannot update overlay header: status element not provided.");
+    console.warn("[JS Crawler By H4mzaX] Cannot update overlay header: status element not provided.");
     return;
   }
 
@@ -220,7 +220,7 @@ export async function gatherScripts(mainHtml) {
       urls: externalScriptUrls,
     });
   } else {
-    console.warn("[JS Recon Buddy] Cannot fetch external scripts: chrome.runtime.sendMessage is not available.");
+    console.warn("[JS Crawler By H4mzaX] Cannot fetch external scripts: chrome.runtime.sendMessage is not available.");
   }
 
   return [
@@ -449,7 +449,7 @@ export function generateReconFilename(urlString) {
     }
     return `recon_${hostname}.json`;
   } catch (error) {
-    console.warn("[JS Recon Buddy] Could not parse URL for filename, falling back to a generic name.", error);
+    console.warn("[JS Crawler By H4mzaX] Could not parse URL for filename, falling back to a generic name.", error);
     return `recon_scan_results.json`;
   }
 }

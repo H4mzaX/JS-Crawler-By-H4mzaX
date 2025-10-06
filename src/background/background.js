@@ -1,6 +1,6 @@
 /**
  * @fileoverview H4mzaX Background Service Worker
- * Based on original JS Recon Buddy with advanced features
+ * Based on original JS Crawler By H4mzaX with advanced features
  */
 
 import { secretRules } from '../utils/rules.js';

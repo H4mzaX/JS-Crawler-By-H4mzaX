@@ -1,0 +1,447 @@
+/* Apple-Style Animation Utilities for H4mzaX Extension */
+
+:root {
+    /* Apple's signature easing curves */
+    --apple-ease-out: cubic-bezier(0.25, 0.46, 0.45, 0.94);
+    --apple-ease-in: cubic-bezier(0.55, 0.055, 0.675, 0.19);
+    --apple-ease-in-out: cubic-bezier(0.645, 0.045, 0.355, 1);
+    --apple-spring: cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    --apple-bounce: cubic-bezier(0.68, -0.55, 0.265, 1.55);
+    --apple-smooth: cubic-bezier(0.23, 1, 0.32, 1);
+    --apple-sharp: cubic-bezier(0.4, 0, 0.6, 1);
+    
+    /* Timing scales inspired by Apple's motion design */
+    --duration-instant: 100ms;
+    --duration-fast: 200ms;
+    --duration-normal: 300ms;
+    --duration-slow: 500ms;
+    --duration-slower: 700ms;
+    --duration-entrance: 800ms;
+    
+    /* Transform utilities */
+    --scale-up: scale(1.02);
+    --scale-down: scale(0.98);
+    --scale-press: scale(0.96);
+    --lift: translateY(-4px);
+    --lift-small: translateY(-2px);
+    --lift-large: translateY(-8px);
+}
+
+/* Core Animation Classes */
+.animate-in {
+    animation: slideUpFadeIn var(--duration-entrance) var(--apple-smooth) forwards;
+}
+
+.animate-out {
+    animation: slideDownFadeOut var(--duration-normal) var(--apple-ease-in) forwards;
+}
+
+.animate-scale-in {
+    animation: scaleIn var(--duration-normal) var(--apple-spring) forwards;
+}
+
+.animate-bounce-in {
+    animation: bounceIn var(--duration-slow) var(--apple-bounce) forwards;
+}
+
+.animate-slide-up {
+    animation: slideUp var(--duration-normal) var(--apple-ease-out) forwards;
+}
+
+.animate-slide-down {
+    animation: slideDown var(--duration-normal) var(--apple-ease-out) forwards;
+}
+
+.animate-fade-in {
+    animation: fadeIn var(--duration-normal) var(--apple-ease-out) forwards;
+}
+
+.animate-fade-out {
+    animation: fadeOut var(--duration-fast) var(--apple-ease-in) forwards;
+}
+
+/* Apple-style Hover States */
+.hover-lift {
+    transition: transform var(--duration-fast) var(--apple-ease-out),
+                box-shadow var(--duration-fast) var(--apple-ease-out);
+}
+
+.hover-lift:hover {
+    transform: var(--lift-small);
+}
+
+.hover-lift-large {
+    transition: transform var(--duration-fast) var(--apple-ease-out),
+                box-shadow var(--duration-fast) var(--apple-ease-out);
+}
+
+.hover-lift-large:hover {
+    transform: var(--lift);
+}
+
+.hover-scale {
+    transition: transform var(--duration-fast) var(--apple-ease-out);
+}
+
+.hover-scale:hover {
+    transform: var(--scale-up);
+}
+
+.hover-glow {
+    transition: box-shadow var(--duration-normal) var(--apple-ease-out);
+}
+
+.hover-glow:hover {
+    box-shadow: 0 8px 32px rgba(102, 126, 234, 0.3);
+}
+
+/* Button Press Animation */
+.press-scale {
+    transition: transform var(--duration-instant) var(--apple-sharp);
+}
+
+.press-scale:active {
+    transform: var(--scale-press);
+}
+
+/* Stagger animations for lists */
+.stagger-children > * {
+    animation: slideUpFadeIn var(--duration-normal) var(--apple-ease-out) forwards;
+    opacity: 0;
+    transform: translateY(20px);
+}
+
+.stagger-children > *:nth-child(1) { animation-delay: 0ms; }
+.stagger-children > *:nth-child(2) { animation-delay: 100ms; }
+.stagger-children > *:nth-child(3) { animation-delay: 200ms; }
+.stagger-children > *:nth-child(4) { animation-delay: 300ms; }
+.stagger-children > *:nth-child(5) { animation-delay: 400ms; }
+.stagger-children > *:nth-child(6) { animation-delay: 500ms; }
+.stagger-children > *:nth-child(7) { animation-delay: 600ms; }
+.stagger-children > *:nth-child(8) { animation-delay: 700ms; }
+.stagger-children > *:nth-child(n+9) { animation-delay: 800ms; }
+
+/* Loading animations */
+.pulse-glow {
+    animation: pulseGlow var(--duration-slower) var(--apple-ease-in-out) infinite;
+}
+
+.breathing {
+    animation: breathing var(--duration-slower) var(--apple-ease-in-out) infinite;
+}
+
+.shimmer {
+    position: relative;
+    overflow: hidden;
+}
+
+.shimmer::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: -100%;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(90deg, 
+                transparent, 
+                rgba(255, 255, 255, 0.2), 
+                transparent);
+    animation: shimmer var(--duration-slower) ease-out infinite;
+}
+
+/* Spring-loaded interactions */
+.spring-scale {
+    transition: transform var(--duration-normal) var(--apple-spring);
+}
+
+.spring-scale:hover {
+    transform: var(--scale-up);
+}
+
+.spring-scale:active {
+    transform: var(--scale-down);
+}
+
+/* Smooth state transitions */
+.smooth-all {
+    transition: all var(--duration-normal) var(--apple-ease-out);
+}
+
+.smooth-fast {
+    transition: all var(--duration-fast) var(--apple-ease-out);
+}
+
+.smooth-slow {
+    transition: all var(--duration-slow) var(--apple-smooth);
+}
+
+/* Keyframe Definitions */
+@keyframes slideUpFadeIn {
+    from {
+        opacity: 0;
+        transform: translateY(30px) scale(0.95);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
+}
+
+@keyframes slideDownFadeOut {
+    from {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
+    to {
+        opacity: 0;
+        transform: translateY(-30px) scale(0.95);
+    }
+}
+
+@keyframes scaleIn {
+    from {
+        opacity: 0;
+        transform: scale(0.8);
+    }
+    to {
+        opacity: 1;
+        transform: scale(1);
+    }
+}
+
+@keyframes bounceIn {
+    0% {
+        opacity: 0;
+        transform: scale(0.3);
+    }
+    50% {
+        opacity: 1;
+        transform: scale(1.05);
+    }
+    70% {
+        transform: scale(0.9);
+    }
+    100% {
+        opacity: 1;
+        transform: scale(1);
+    }
+}
+
+@keyframes slideUp {
+    from {
+        transform: translateY(100%);
+        opacity: 0;
+    }
+    to {
+        transform: translateY(0);
+        opacity: 1;
+    }
+}
+
+@keyframes slideDown {
+    from {
+        transform: translateY(-100%);
+        opacity: 0;
+    }
+    to {
+        transform: translateY(0);
+        opacity: 1;
+    }
+}
+
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+    }
+    to {
+        opacity: 1;
+    }
+}
+
+@keyframes fadeOut {
+    from {
+        opacity: 1;
+    }
+    to {
+        opacity: 0;
+    }
+}
+
+@keyframes pulseGlow {
+    0%, 100% {
+        box-shadow: 0 0 20px rgba(102, 126, 234, 0.3);
+        transform: scale(1);
+    }
+    50% {
+        box-shadow: 0 0 40px rgba(102, 126, 234, 0.6);
+        transform: scale(1.02);
+    }
+}
+
+@keyframes breathing {
+    0%, 100% {
+        transform: scale(1);
+        opacity: 0.8;
+    }
+    50% {
+        transform: scale(1.05);
+        opacity: 1;
+    }
+}
+
+@keyframes shimmer {
+    from {
+        left: -100%;
+    }
+    to {
+        left: 100%;
+    }
+}
+
+@keyframes spin {
+    from {
+        transform: rotate(0deg);
+    }
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+@keyframes wiggle {
+    0%, 100% { transform: rotate(0deg); }
+    25% { transform: rotate(-3deg); }
+    75% { transform: rotate(3deg); }
+}
+
+/* Specialized Component Animations */
+
+/* Toggle Switch Animation */
+.toggle-smooth {
+    transition: all var(--duration-normal) var(--apple-spring);
+}
+
+/* Card Entrance Animation */
+.card-entrance {
+    animation: cardSlideIn var(--duration-normal) var(--apple-ease-out) forwards;
+    opacity: 0;
+    transform: translateY(20px) scale(0.95);
+}
+
+@keyframes cardSlideIn {
+    to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
+}
+
+/* Modal Animations */
+.modal-backdrop-enter {
+    animation: backdropFadeIn var(--duration-normal) var(--apple-ease-out) forwards;
+}
+
+.modal-backdrop-exit {
+    animation: backdropFadeOut var(--duration-fast) var(--apple-ease-in) forwards;
+}
+
+.modal-content-enter {
+    animation: modalSlideIn var(--duration-normal) var(--apple-spring) forwards;
+}
+
+.modal-content-exit {
+    animation: modalSlideOut var(--duration-fast) var(--apple-ease-in) forwards;
+}
+
+@keyframes backdropFadeIn {
+    from {
+        opacity: 0;
+        backdrop-filter: blur(0px);
+    }
+    to {
+        opacity: 1;
+        backdrop-filter: blur(20px);
+    }
+}
+
+@keyframes backdropFadeOut {
+    from {
+        opacity: 1;
+        backdrop-filter: blur(20px);
+    }
+    to {
+        opacity: 0;
+        backdrop-filter: blur(0px);
+    }
+}
+
+@keyframes modalSlideIn {
+    from {
+        opacity: 0;
+        transform: translateY(50px) scale(0.9);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
+}
+
+@keyframes modalSlideOut {
+    from {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
+    to {
+        opacity: 0;
+        transform: translateY(-50px) scale(0.9);
+    }
+}
+
+/* Progress Bar Animation */
+.progress-smooth {
+    transition: width var(--duration-normal) var(--apple-ease-out);
+}
+
+/* Status Badge Animations */
+.status-badge-enter {
+    animation: statusBadgeIn var(--duration-normal) var(--apple-spring) forwards;
+}
+
+@keyframes statusBadgeIn {
+    from {
+        opacity: 0;
+        transform: scale(0.5) translateY(-10px);
+    }
+    to {
+        opacity: 1;
+        transform: scale(1) translateY(0);
+    }
+}
+
+/* Reduce motion for accessibility */
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+    }
+}
+
+/* Performance optimizations */
+.gpu-accelerate {
+    transform: translateZ(0);
+    will-change: transform;
+}
+
+.will-change-transform {
+    will-change: transform;
+}
+
+.will-change-opacity {
+    will-change: opacity;
+}
+
+.will-change-auto {
+    will-change: auto;
+}

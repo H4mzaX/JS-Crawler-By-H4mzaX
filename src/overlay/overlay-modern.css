@@ -62,11 +62,20 @@
     --radius-xl: 1rem;
     --radius-2xl: 1.5rem;
     
-    /* Animations */
-    --duration-fast: 150ms;
+    /* Apple-Style Animations */
+    --apple-ease-out: cubic-bezier(0.25, 0.46, 0.45, 0.94);
+    --apple-ease-in: cubic-bezier(0.55, 0.055, 0.675, 0.19);
+    --apple-ease-in-out: cubic-bezier(0.645, 0.045, 0.355, 1);
+    --apple-spring: cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    --apple-smooth: cubic-bezier(0.23, 1, 0.32, 1);
+    --apple-sharp: cubic-bezier(0.4, 0, 0.6, 1);
+    
+    --duration-instant: 100ms;
+    --duration-fast: 200ms;
     --duration-normal: 300ms;
-    --ease-out: cubic-bezier(0.4, 0, 0.2, 1);
-    --ease-bounce: cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    --duration-slow: 500ms;
+    --duration-slower: 700ms;
+    --duration-entrance: 800ms;
     
     /* Effects */
     --blur: 12px;
@@ -96,15 +105,26 @@
     -webkit-font-smoothing: antialiased;
     text-rendering: optimizeLegibility;
     
+    /* Enhanced entrance animation */
     opacity: 0;
-    transform: translateY(20px) scale(0.98);
-    animation: slideIn 0.5s var(--ease-bounce) forwards;
+    transform: translateY(30px) scale(0.95);
+    animation: overlaySlideIn var(--duration-entrance) var(--apple-smooth) forwards;
 }
 
-@keyframes slideIn {
-    to {
+@keyframes overlaySlideIn {
+    0% {
+        opacity: 0;
+        transform: translateY(30px) scale(0.95);
+        backdrop-filter: blur(0px) saturate(100%);
+    }
+    50% {
+        opacity: 0.7;
+        backdrop-filter: blur(var(--blur)) saturate(140%);
+    }
+    100% {
         opacity: 1;
         transform: translateY(0) scale(1);
+        backdrop-filter: blur(var(--blur-lg)) saturate(180%);
     }
 }
 
@@ -118,6 +138,19 @@
     gap: var(--space-4);
     height: 100%;
     padding: var(--space-2);
+    
+    /* Staggered content entrance */
+    animation: scannerFadeIn var(--duration-normal) var(--apple-ease-out) forwards;
+    animation-delay: 200ms;
+    opacity: 0;
+    transform: translateY(20px);
+}
+
+@keyframes scannerFadeIn {
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
 }
 
 /* Compact Header */
@@ -132,6 +165,19 @@
         0 8px 32px var(--shadow),
         0 0 0 1px rgba(255, 255, 255, 0.05),
         inset 0 1px 0 rgba(255, 255, 255, 0.1);
+    
+    /* Header entrance animation */
+    animation: headerSlideIn var(--duration-normal) var(--apple-spring) forwards;
+    animation-delay: 300ms;
+    opacity: 0;
+    transform: translateY(-20px) scale(0.98);
+}
+
+@keyframes headerSlideIn {
+    to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
 }
 
 .header-content {
@@ -169,6 +215,20 @@
     background-clip: text;
     
     filter: drop-shadow(0 2px 4px var(--glow-blue));
+    
+    /* Subtle title animation */
+    animation: titleShimmer 4s var(--apple-ease-in-out) infinite;
+}
+
+@keyframes titleShimmer {
+    0%, 100% { 
+        background-position: 0% 50%;
+        transform: scale(1);
+    }
+    50% { 
+        background-position: 100% 50%;
+        transform: scale(1.02);
+    }
 }
 
 .scanner-subtitle {
@@ -232,11 +292,18 @@
 .menu-toggle {
     padding: var(--space-2);
     border-radius: var(--radius);
-    transition: all var(--duration-fast) var(--ease-out);
+    transition: transform var(--duration-normal) var(--apple-spring),
+                background var(--duration-fast) var(--apple-ease-out);
+    cursor: pointer;
 }
 
 .menu-toggle:hover {
-    transform: rotate(90deg);
+    transform: rotate(90deg) scale(1.1);
+    background: var(--bg-glass);
+}
+
+.menu-toggle:active {
+    transform: rotate(90deg) scale(0.95);
 }
 
 .action-menu-dropdown {
@@ -256,8 +323,8 @@
     
     opacity: 0;
     visibility: hidden;
-    transform: translateY(-8px) scale(0.95);
-    transition: all var(--duration-normal) var(--ease-out);
+    transform: translateY(-12px) scale(0.9);
+    transition: all var(--duration-normal) var(--apple-spring);
     z-index: 1000;
 }
 
@@ -265,6 +332,22 @@
     opacity: 1;
     visibility: visible;
     transform: translateY(0) scale(1);
+    animation: dropdownBounceIn var(--duration-normal) var(--apple-spring) forwards;
+}
+
+@keyframes dropdownBounceIn {
+    0% {
+        opacity: 0;
+        transform: translateY(-12px) scale(0.9);
+    }
+    60% {
+        opacity: 1;
+        transform: translateY(2px) scale(1.02);
+    }
+    100% {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
 }
 
 .menu-item {
@@ -284,13 +367,30 @@
     text-align: left;
     
     cursor: pointer;
-    transition: all var(--duration-fast) var(--ease-out);
+    transition: all var(--duration-fast) var(--apple-spring);
+    position: relative;
+    overflow: hidden;
+}
+
+.menu-item::before {
+    content: '';
+    position: absolute;
+    left: -100%;
+    top: 0;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(90deg, transparent, rgba(59, 130, 246, 0.1), transparent);
+    transition: left var(--duration-normal) var(--apple-ease-out);
+}
+
+.menu-item:hover::before {
+    left: 100%;
 }
 
 .menu-item:hover {
     background: var(--bg-glass);
     color: var(--text-primary);
-    transform: translateX(2px);
+    transform: translateX(4px) scale(1.02);
 }
 
 .menu-item:disabled {
@@ -387,20 +487,23 @@
     border-radius: var(--radius-lg);
     cursor: pointer;
     
-    transition: all var(--duration-normal) var(--ease-out);
+    transition: transform var(--duration-fast) var(--apple-spring),
+                box-shadow var(--duration-fast) var(--apple-ease-out),
+                background var(--duration-fast) var(--apple-ease-out);
     position: relative;
     overflow: hidden;
     
     backdrop-filter: blur(var(--blur));
+    will-change: transform;
 }
 
 .btn::before {
     content: '';
     position: absolute;
     inset: 0;
-    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.1), transparent);
+    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
     transform: translateX(-100%);
-    transition: transform 0.6s ease;
+    transition: transform var(--duration-slower) var(--apple-ease-out);
 }
 
 .btn:hover::before {
@@ -408,11 +511,12 @@
 }
 
 .btn:hover {
-    transform: translateY(-2px);
+    transform: translateY(-3px) scale(1.02);
 }
 
 .btn:active {
-    transform: translateY(0);
+    transform: translateY(-1px) scale(0.98);
+    transition-duration: var(--duration-fast);
 }
 
 .btn--primary {
@@ -466,6 +570,19 @@
     box-shadow: 
         0 8px 32px var(--shadow),
         inset 0 1px 0 rgba(255, 255, 255, 0.05);
+    
+    /* Description entrance */
+    animation: descriptionSlideIn var(--duration-normal) var(--apple-ease-out) forwards;
+    animation-delay: 400ms;
+    opacity: 0;
+    transform: translateY(15px);
+}
+
+@keyframes descriptionSlideIn {
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
 }
 
 .description-content {
@@ -529,6 +646,19 @@
     padding: var(--space-6);
     text-align: center;
     backdrop-filter: blur(var(--blur));
+    
+    /* Progress entrance */
+    animation: progressSlideIn var(--duration-normal) var(--apple-ease-out) forwards;
+    animation-delay: 500ms;
+    opacity: 0;
+    transform: translateY(15px) scale(0.98);
+}
+
+@keyframes progressSlideIn {
+    to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
 }
 
 .progress-bar-outline {
@@ -546,9 +676,21 @@
     width: 0%;
     background: var(--accent-primary);
     border-radius: var(--radius);
-    transition: width 0.3s var(--ease-out);
+    transition: width var(--duration-normal) var(--apple-ease-out);
     position: relative;
     overflow: hidden;
+    
+    /* Enhanced progress bar animation */
+    animation: progressGlow 2s var(--apple-ease-in-out) infinite;
+}
+
+@keyframes progressGlow {
+    0%, 100% {
+        box-shadow: 0 0 10px rgba(59, 130, 246, 0.3);
+    }
+    50% {
+        box-shadow: 0 0 20px rgba(59, 130, 246, 0.6);
+    }
 }
 
 .progress-bar-inner::after {
@@ -582,6 +724,19 @@
     box-shadow: 
         0 8px 32px var(--shadow),
         inset 0 1px 0 rgba(255, 255, 255, 0.05);
+    
+    /* Results entrance */
+    animation: resultsSlideIn var(--duration-normal) var(--apple-ease-out) forwards;
+    animation-delay: 600ms;
+    opacity: 0;
+    transform: translateY(20px);
+}
+
+@keyframes resultsSlideIn {
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
 }
 
 /* Finding Cards */
@@ -594,12 +749,27 @@
     backdrop-filter: blur(var(--blur));
     
     box-shadow: 0 4px 20px var(--shadow);
-    transition: all var(--duration-normal) var(--ease-out);
+    transition: transform var(--duration-fast) var(--apple-spring),
+                box-shadow var(--duration-fast) var(--apple-ease-out),
+                border-color var(--duration-fast) var(--apple-ease-out);
+    will-change: transform;
+    
+    /* Staggered entrance for findings */
+    animation: findingSlideIn var(--duration-normal) var(--apple-ease-out) forwards;
+    opacity: 0;
+    transform: translateY(15px) scale(0.98);
+}
+
+@keyframes findingSlideIn {
+    to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
 }
 
 .scanner details:hover {
-    transform: translateY(-2px);
-    box-shadow: 0 8px 32px var(--shadow-lg);
+    transform: translateY(-4px) scale(1.01);
+    box-shadow: 0 12px 40px var(--shadow-lg);
     border-color: var(--border-accent);
 }
 
@@ -610,7 +780,25 @@
     color: var(--text-primary);
     background: linear-gradient(135deg, rgba(59, 130, 246, 0.1), rgba(99, 102, 241, 0.1));
     border-bottom: 1px solid var(--border);
-    transition: all var(--duration-fast) var(--ease-out);
+    transition: background var(--duration-fast) var(--apple-ease-out),
+                transform var(--duration-fast) var(--apple-spring);
+    position: relative;
+    overflow: hidden;
+}
+
+.scanner details > summary::after {
+    content: '';
+    position: absolute;
+    left: -100%;
+    top: 0;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(90deg, transparent, rgba(59, 130, 246, 0.1), transparent);
+    transition: left var(--duration-normal) var(--apple-ease-out);
+}
+
+.scanner details > summary:hover::after {
+    left: 100%;
 }
 
 .scanner details > summary:hover {
@@ -621,12 +809,12 @@
     content: "▶";
     display: inline-block;
     margin-right: var(--space-3);
-    transition: transform var(--duration-fast) var(--ease-out);
+    transition: transform var(--duration-normal) var(--apple-spring);
     color: var(--text-accent);
 }
 
 .scanner details[open] > summary::before {
-    transform: rotate(90deg);
+    transform: rotate(90deg) scale(1.1);
 }
 
 /* Finding Content */
@@ -639,12 +827,15 @@
 .scanner li {
     padding: var(--space-4);
     border-bottom: 1px solid var(--border);
-    transition: all var(--duration-fast) var(--ease-out);
+    transition: background var(--duration-fast) var(--apple-ease-out),
+                transform var(--duration-fast) var(--apple-spring);
     color: var(--text-secondary);
+    position: relative;
 }
 
 .scanner li:hover {
     background: var(--bg-glass);
+    transform: translateX(4px);
 }
 
 .scanner li:last-child {
@@ -658,13 +849,16 @@
     text-decoration: none;
     cursor: pointer;
     font-weight: 500;
-    transition: all var(--duration-fast) var(--ease-out);
+    transition: all var(--duration-fast) var(--apple-spring);
+    position: relative;
+    display: inline-block;
 }
 
 .scanner a:hover, 
 .clickable-source:hover {
     color: var(--text-brand);
     text-decoration: underline;
+    transform: translateX(2px) scale(1.02);
 }
 
 /* Code Snippets */
@@ -946,19 +1140,35 @@
     box-shadow: 0 2px 8px rgba(16, 185, 129, 0.3);
 }
 
-/* Auto-collapse Animation */
-.scanner details {
-    animation: slideInUp 0.3s var(--ease-out) forwards;
+/* Finding Entrance Animation */
+.finding-entrance {
+    animation: findingSlideIn var(--duration-normal) var(--apple-ease-out) forwards;
+    opacity: 0;
+    transform: translateY(15px) scale(0.98);
 }
 
-@keyframes slideInUp {
-    from {
-        opacity: 0;
-        transform: translateY(10px);
+/* Staggered Finding Animations */
+.scanner details:nth-child(1) { animation-delay: 100ms; }
+.scanner details:nth-child(2) { animation-delay: 200ms; }
+.scanner details:nth-child(3) { animation-delay: 300ms; }
+.scanner details:nth-child(4) { animation-delay: 400ms; }
+.scanner details:nth-child(5) { animation-delay: 500ms; }
+.scanner details:nth-child(n+6) { animation-delay: 600ms; }
+
+/* Loading Spinner Enhancement */
+.spinner {
+    animation: spinEnhanced var(--duration-slower) linear infinite;
+}
+
+@keyframes spinEnhanced {
+    0% {
+        transform: rotate(0deg) scale(1);
     }
-    to {
-        opacity: 1;
-        transform: translateY(0);
+    50% {
+        transform: rotate(180deg) scale(1.05);
+    }
+    100% {
+        transform: rotate(360deg) scale(1);
     }
 }
 

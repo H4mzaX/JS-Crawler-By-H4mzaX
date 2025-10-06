@@ -147,7 +147,7 @@ This is a major rewrite of the extension with modern architecture, enhanced UI, 
 
 ## [1.x.x] - Legacy Versions
 
-Previous versions were based on the original JS Recon Buddy architecture. See legacy documentation for details about older releases.
+Previous versions were based on the original JS Crawler By H4mzaX architecture. See legacy documentation for details about older releases.
 
 ### Migration from v1.x
 

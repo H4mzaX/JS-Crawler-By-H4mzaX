@@ -1,5 +1,5 @@
 /**
- * @fileoverview Visualization Engine for JS Recon Buddy Advanced
+ * @fileoverview Visualization Engine for JS Crawler By H4mzaX Advanced
  * Provides various visualization types for security analysis data
  */
 

@@ -1,5 +1,5 @@
 // H4mzaX - Modern JavaScript Security Scanner
-// Enhanced popup script with n8n-inspired UI
+// Enhanced popup script with Apple-style animations
 
 class H4mzaXPopup {
     constructor() {
@@ -11,37 +11,74 @@ class H4mzaXPopup {
         this.activeTabId = null;
         this.activeTabUrl = '';
         
+        // Animation state
+        this.isAnimating = false;
+        this.animationQueue = [];
+        this.prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        
         this.init();
     }
 
     async init() {
         console.log('[H4mzaX] Initializing modern popup...');
         
-        // Initialize UI elements
-        this.initializeElements();
+        // Check if extension context is valid
+        try {
+            chrome.runtime.getURL('test'); // Test if extension context is valid
+        } catch (error) {
+            console.error('[H4mzaX] Extension context invalidated. Please reload the extension.');
+            this.showExtensionError();
+            return;
+        }
         
-        // Set up event listeners
-        this.setupEventListeners();
+        try {
+            // Initialize UI elements
+            this.initializeElements();
+            
+            // Set up event listeners
+            this.setupEventListeners();
+            
+            // Initialize animation system
+            this.initializeAnimations();
+            
+            // Load saved state
+            await this.loadExtensionState();
+            
+            // Get current tab info
+            await this.getCurrentTabInfo();
+            
+            // Check if page is scannable
+            await this.checkScannability();
+            
+            // Update UI based on state with animation
+            await this.updateUI();
+            
+            // Auto-load findings if available
+            this.loadStoredFindings();
+            
+            // Set version display
+            this.setVersionDisplay();
+            
+            console.log('[H4mzaX] Modern popup initialized successfully');
+        } catch (error) {
+            console.error('[H4mzaX] Error initializing popup:', error);
+            this.showExtensionError(error.message);
+        }
+    }
+    
+    initializeAnimations() {
+        // Add performance optimizations for animations
+        document.documentElement.style.setProperty('--reduce-motion', 
+            this.prefersReducedMotion ? '1' : '0');
+            
+        // Add GPU acceleration classes to animated elements
+        const animatedElements = document.querySelectorAll(
+            '.btn, .finding-card, .header, .footer-container'
+        );
         
-        // Load saved state
-        await this.loadExtensionState();
-        
-        // Get current tab info
-        await this.getCurrentTabInfo();
-        
-        // Check if page is scannable
-        await this.checkScannability();
-        
-        // Update UI based on state
-        this.updateUI();
-        
-        // Auto-load findings if available
-        this.loadStoredFindings();
-        
-        // Set version display
-        this.setVersionDisplay();
-        
-        console.log('[H4mzaX] Modern popup initialized successfully');
+        animatedElements.forEach(el => {
+            el.classList.add('gpu-accelerate');
+        });
     }
 
     initializeElements() {
@@ -112,6 +149,11 @@ class H4mzaXPopup {
 
     async loadExtensionState() {
         try {
+            // Check extension context before accessing storage
+            if (!chrome.runtime?.id) {
+                throw new Error('Extension context invalidated');
+            }
+            
             // Use the existing storage key from background script
             const result = await chrome.storage.sync.get(['isScanningEnabled']);
             this.extensionEnabled = result.isScanningEnabled !== false;
@@ -122,11 +164,20 @@ class H4mzaXPopup {
         } catch (error) {
             console.error('Error loading extension state:', error);
             this.extensionEnabled = true;
+            
+            if (error.message.includes('invalidated')) {
+                this.showExtensionError('Extension needs to be reloaded');
+            }
         }
     }
 
     async getCurrentTabInfo() {
         try {
+            // Check extension context
+            if (!chrome.runtime?.id) {
+                throw new Error('Extension context invalidated');
+            }
+            
             const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
             if (tab) {
                 this.activeTab = tab;
@@ -138,6 +189,10 @@ class H4mzaXPopup {
             }
         } catch (error) {
             console.error('Error getting current tab:', error);
+            
+            if (error.message.includes('invalidated')) {
+                this.showExtensionError('Extension context invalidated');
+            }
         }
     }
 
@@ -161,26 +216,59 @@ class H4mzaXPopup {
         }
     }
 
-    updateUI() {
+    async updateUI() {
         if (!this.extensionEnabled) {
-            this.showDisabledState();
+            await this.showDisabledState();
         } else {
-            this.showEnabledState();
+            await this.showEnabledState();
         }
     }
 
-    showDisabledState() {
-        if (this.mainContent) this.mainContent.style.display = 'none';
-        if (this.disabledContent) this.disabledContent.style.display = 'flex';
+    async showDisabledState() {
+        await this.animateStateTransition(this.mainContent, this.disabledContent);
     }
 
-    showEnabledState() {
-        if (this.mainContent) this.mainContent.style.display = 'block';
-        if (this.disabledContent) this.disabledContent.style.display = 'none';
+    async showEnabledState() {
+        await this.animateStateTransition(this.disabledContent, this.mainContent);
+    }
+    
+    async animateStateTransition(hideElement, showElement) {
+        if (this.prefersReducedMotion) {
+            // Skip animations for reduced motion preference
+            if (hideElement) hideElement.style.display = 'none';
+            if (showElement) showElement.style.display = 'block';
+            return;
+        }
+        
+        if (this.isAnimating) return;
+        this.isAnimating = true;
+        
+        try {
+            // Animate out current element
+            if (hideElement && hideElement.style.display !== 'none') {
+                hideElement.style.animation = 'slideDownFadeOut 200ms cubic-bezier(0.55, 0.055, 0.675, 0.19) forwards';
+                await this.waitForAnimation(hideElement);
+                hideElement.style.display = 'none';
+            }
+            
+            // Animate in new element
+            if (showElement) {
+                showElement.style.display = hideElement === this.disabledContent ? 'block' : 'flex';
+                showElement.style.animation = 'slideUpFadeIn 300ms cubic-bezier(0.25, 0.46, 0.45, 0.94) forwards';
+                await this.waitForAnimation(showElement);
+            }
+        } finally {
+            this.isAnimating = false;
+        }
     }
 
     async toggleExtension(enabled) {
+        if (this.isAnimating) return;
+        
         this.extensionEnabled = enabled;
+        
+        // Add haptic feedback simulation
+        this.triggerHapticFeedback();
         
         try {
             // Use the existing storage key and message format
@@ -196,11 +284,11 @@ class H4mzaXPopup {
                 console.error('Chrome runtime error:', chrome.runtime.lastError);
             }
             
-            this.updateUI();
+            await this.updateUI();
             
             if (!enabled) {
-                // Clear findings when disabling
-                this.clearFindings();
+                // Clear findings when disabling with animation
+                await this.clearFindings();
             }
         } catch (error) {
             console.error('Error toggling extension:', error);
@@ -208,10 +296,13 @@ class H4mzaXPopup {
     }
 
     async startScan() {
-        if (!this.extensionEnabled || this.isScanning || !this.isScannable) return;
+        if (!this.extensionEnabled || this.isScanning || !this.isScannable || this.isAnimating) return;
         
         this.isScanning = true;
-        this.showLoadingState();
+        
+        // Add button press animation
+        await this.animateButtonPress(this.startScanBtn);
+        await this.showLoadingState();
         
         try {
             // Use the existing background script message format to trigger overlay
@@ -221,7 +312,8 @@ class H4mzaXPopup {
             });
             
             if (response && response.status === 'ok') {
-                // Close popup after starting scan (like original behavior)
+                // Animate out before closing
+                await this.animatePopupClose();
                 window.close();
             } else if (response && response.status === 'disabled') {
                 this.handleScanError('Scanning is disabled. Please enable it first.');
@@ -282,21 +374,71 @@ class H4mzaXPopup {
         }
     }
 
-    showLoadingState() {
-        if (this.loadingState) this.loadingState.style.display = 'block';
-        if (this.noFindings) this.noFindings.style.display = 'none';
+    async showLoadingState() {
+        if (this.prefersReducedMotion) {
+            // Immediate state change for reduced motion
+            if (this.loadingState) this.loadingState.style.display = 'block';
+            if (this.noFindings) this.noFindings.style.display = 'none';
+            if (this.startScanBtn) {
+                this.startScanBtn.disabled = true;
+                this.startScanBtn.innerHTML = '<span>Scanning...</span>';
+            }
+            return;
+        }
+        
+        // Animate loading state
+        if (this.loadingState) {
+            this.loadingState.style.display = 'block';
+            this.loadingState.classList.add('animate-scale-in');
+        }
+        
+        if (this.noFindings) {
+            await this.animateOut(this.noFindings);
+            this.noFindings.style.display = 'none';
+        }
+        
         if (this.startScanBtn) {
             this.startScanBtn.disabled = true;
-            this.startScanBtn.textContent = 'Scanning...';
+            this.startScanBtn.style.transform = 'scale(0.95)';
+            
+            // Animate button text change
+            await this.animateTextChange(this.startScanBtn, 
+                '<span class="animate-fade-in">Scanning...</span>');
+            
+            setTimeout(() => {
+                if (this.startScanBtn) {
+                    this.startScanBtn.style.transform = '';
+                }
+            }, 150);
         }
     }
 
-    hideLoadingState() {
-        if (this.loadingState) this.loadingState.style.display = 'none';
+    async hideLoadingState() {
+        if (this.prefersReducedMotion) {
+            // Immediate state change for reduced motion
+            if (this.loadingState) this.loadingState.style.display = 'none';
+            if (this.startScanBtn) {
+                this.startScanBtn.disabled = false;
+                this.startScanBtn.innerHTML = '<svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M9.5 13a1.5 1.5 0 1 1-3 0 1.5 1.5 0 0 1 3 0zm0-5a1.5 1.5 0 1 1-3 0 1.5 1.5 0 0 1 3 0zm4.5 5a1.5 1.5 0 1 1-3 0 1.5 1.5 0 0 1 3 0zm0-5a1.5 1.5 0 1 1-3 0 1.5 1.5 0 0 1 3 0zm4.5 5a1.5 1.5 0 1 1-3 0 1.5 1.5 0 0 1 3 0zm0-5a1.5 1.5 0 1 1-3 0 1.5 1.5 0 0 1 3 0z"/></svg><span>Open Overlay</span>';
+            }
+            this.isScanning = false;
+            return;
+        }
+        
+        // Animate out loading state
+        if (this.loadingState) {
+            await this.animateOut(this.loadingState);
+            this.loadingState.style.display = 'none';
+        }
+        
         if (this.startScanBtn) {
             this.startScanBtn.disabled = false;
-            this.startScanBtn.innerHTML = '<svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M9.5 13a1.5 1.5 0 1 1-3 0 1.5 1.5 0 0 1 3 0zm0-5a1.5 1.5 0 1 1-3 0 1.5 1.5 0 0 1 3 0zm4.5 5a1.5 1.5 0 1 1-3 0 1.5 1.5 0 0 1 3 0zm0-5a1.5 1.5 0 1 1-3 0 1.5 1.5 0 0 1 3 0zm4.5 5a1.5 1.5 0 1 1-3 0 1.5 1.5 0 0 1 3 0zm0-5a1.5 1.5 0 1 1-3 0 1.5 1.5 0 0 1 3 0z"/></svg><span>Scan Current Page</span>';
+            
+            // Animate button text change back
+            await this.animateTextChange(this.startScanBtn, 
+                '<svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M9.5 13a1.5 1.5 0 1 1-3 0 1.5 1.5 0 0 1 3 0zm0-5a1.5 1.5 0 1 1-3 0 1.5 1.5 0 0 1 3 0zm4.5 5a1.5 1.5 0 1 1-3 0 1.5 1.5 0 0 1 3 0zm0-5a1.5 1.5 0 1 1-3 0 1.5 1.5 0 0 1 3 0zm4.5 5a1.5 1.5 0 1 1-3 0 1.5 1.5 0 0 1 3 0zm0-5a1.5 1.5 0 1 1-3 0 1.5 1.5 0 0 1 3 0z"/></svg><span class="animate-fade-in">Open Overlay</span>');
         }
+        
         this.isScanning = false;
     }
 
@@ -330,31 +472,79 @@ class H4mzaXPopup {
         }
     }
 
-    displayFindings() {
+    async displayFindings() {
         if (!this.findingsList || !this.findings) return;
         
-        this.findingsList.innerHTML = '';
-        
-        this.findings.forEach((finding, index) => {
-            const findingCard = this.createFindingCard(finding, index);
-            this.findingsList.appendChild(findingCard);
-        });
-        
-        // Update findings count
-        if (this.findingsCount) {
-            this.findingsCount.textContent = this.findings.length.toString();
-        }
+        // Clear existing findings with animation
+        await this.clearFindingsAnimated();
         
         // Hide no findings message
         if (this.noFindings) {
+            await this.animateOut(this.noFindings);
             this.noFindings.style.display = 'none';
         }
+        
+        // Create and animate in findings
+        if (!this.prefersReducedMotion) {
+            await this.animateFindingsIn();
+        } else {
+            // Immediate display for reduced motion
+            this.findings.forEach((finding, index) => {
+                const findingCard = this.createFindingCard(finding, index);
+                this.findingsList.appendChild(findingCard);
+            });
+        }
+        
+        // Animate count update
+        await this.animateCountUpdate();
+    }
+    
+    async animateFindingsIn() {
+        this.findingsList.classList.add('stagger-children');
+        
+        this.findings.forEach((finding, index) => {
+            setTimeout(() => {
+                const findingCard = this.createFindingCard(finding, index);
+                findingCard.classList.add('card-entrance');
+                this.findingsList.appendChild(findingCard);
+            }, index * 100);
+        });
+        
+        // Wait for all animations to complete
+        await new Promise(resolve => 
+            setTimeout(resolve, this.findings.length * 100 + 300)
+        );
+    }
+    
+    async animateCountUpdate() {
+        if (!this.findingsCount) return;
+        
+        const currentCount = parseInt(this.findingsCount.textContent) || 0;
+        const targetCount = this.findings.length;
+        
+        if (this.prefersReducedMotion || currentCount === targetCount) {
+            this.findingsCount.textContent = targetCount.toString();
+            return;
+        }
+        
+        // Animate count change
+        this.findingsCount.style.transform = 'scale(1.2)';
+        this.findingsCount.style.transition = 'all 200ms cubic-bezier(0.175, 0.885, 0.32, 1.275)';
+        
+        setTimeout(() => {
+            this.findingsCount.textContent = targetCount.toString();
+            this.findingsCount.style.transform = 'scale(1)';
+        }, 100);
     }
 
     createFindingCard(finding, index) {
         const card = document.createElement('div');
-        card.className = 'finding-card';
-        card.style.animationDelay = `${index * 0.1}s`;
+        card.className = 'finding-card hover-lift press-scale';
+        
+        if (!this.prefersReducedMotion) {
+            card.style.animationDelay = `${index * 100}ms`;
+            card.classList.add('gpu-accelerate', 'will-change-transform');
+        }
         
         const severityColor = this.getSeverityColor(finding.severity);
         card.style.setProperty('--accent-color', severityColor);
@@ -375,6 +565,11 @@ class H4mzaXPopup {
             ` : ''}
         `;
         
+        // Add click handler with animation feedback
+        card.addEventListener('click', () => {
+            this.animateCardInteraction(card);
+        });
+        
         return card;
     }
 
@@ -387,36 +582,62 @@ class H4mzaXPopup {
         }
     }
 
-    showNoFindings() {
+    async showNoFindings() {
+        this.findings = [];
+        
+        // Clear findings list with animation
+        await this.clearFindingsAnimated();
+        
+        // Animate in no findings message
         if (this.noFindings) {
             this.noFindings.style.display = 'block';
+            if (!this.prefersReducedMotion) {
+                this.noFindings.classList.add('animate-bounce-in');
+            }
         }
         
-        if (this.findingsCount) {
-            this.findingsCount.textContent = '0';
-        }
-        
-        if (this.findingsList) {
-            this.findingsList.innerHTML = '';
-        }
-        
-        this.findings = [];
+        // Animate count to 0
+        await this.animateCountUpdate();
     }
 
-    clearFindings() {
+    async clearFindings() {
         this.findings = [];
-        if (this.findingsList) {
-            this.findingsList.innerHTML = '';
-        }
-        if (this.findingsCount) {
-            this.findingsCount.textContent = '0';
-        }
+        
+        // Animate out findings
+        await this.clearFindingsAnimated();
+        
+        // Animate count to 0
+        await this.animateCountUpdate();
+        
         if (this.noFindings) {
             this.noFindings.style.display = 'none';
         }
         
         // Clear stored findings
         this.clearStoredFindings();
+    }
+    
+    async clearFindingsAnimated() {
+        if (!this.findingsList || this.prefersReducedMotion) {
+            this.findingsList.innerHTML = '';
+            return;
+        }
+        
+        const cards = this.findingsList.querySelectorAll('.finding-card');
+        if (cards.length === 0) return;
+        
+        // Animate out all cards simultaneously
+        const animations = Array.from(cards).map((card, index) => {
+            return new Promise(resolve => {
+                setTimeout(() => {
+                    card.style.animation = 'slideDownFadeOut 200ms cubic-bezier(0.55, 0.055, 0.675, 0.19) forwards';
+                    card.addEventListener('animationend', resolve, { once: true });
+                }, index * 50);
+            });
+        });
+        
+        await Promise.all(animations);
+        this.findingsList.innerHTML = '';
     }
 
     async storeFindings() {
@@ -566,6 +787,125 @@ class H4mzaXPopup {
             .replace(/>/g, '&gt;')
             .replace(/"/g, '&quot;')
             .replace(/'/g, '&#039;');
+    }
+    
+    // Animation utility methods
+    async waitForAnimation(element) {
+        return new Promise(resolve => {
+            const handler = () => {
+                element.removeEventListener('animationend', handler);
+                resolve();
+            };
+            element.addEventListener('animationend', handler);
+        });
+    }
+    
+    async animateOut(element) {
+        if (this.prefersReducedMotion || !element) return;
+        
+        element.style.animation = 'slideDownFadeOut 200ms cubic-bezier(0.55, 0.055, 0.675, 0.19) forwards';
+        await this.waitForAnimation(element);
+    }
+    
+    async animateIn(element) {
+        if (this.prefersReducedMotion || !element) return;
+        
+        element.style.animation = 'slideUpFadeIn 300ms cubic-bezier(0.25, 0.46, 0.45, 0.94) forwards';
+        await this.waitForAnimation(element);
+    }
+    
+    async animateButtonPress(button) {
+        if (this.prefersReducedMotion || !button) return;
+        
+        button.style.transform = 'scale(0.95)';
+        button.style.transition = 'transform 100ms cubic-bezier(0.4, 0, 0.6, 1)';
+        
+        setTimeout(() => {
+            button.style.transform = '';
+        }, 100);
+    }
+    
+    async animateTextChange(element, newHTML) {
+        if (this.prefersReducedMotion || !element) {
+            element.innerHTML = newHTML;
+            return;
+        }
+        
+        element.style.opacity = '0.7';
+        element.style.transform = 'scale(0.95)';
+        element.style.transition = 'all 150ms cubic-bezier(0.4, 0, 0.6, 1)';
+        
+        setTimeout(() => {
+            element.innerHTML = newHTML;
+            element.style.opacity = '1';
+            element.style.transform = 'scale(1)';
+        }, 150);
+    }
+    
+    async animateCardInteraction(card) {
+        if (this.prefersReducedMotion || !card) return;
+        
+        card.style.transform = 'translateY(-2px) scale(1.02)';
+        card.style.transition = 'transform 150ms cubic-bezier(0.175, 0.885, 0.32, 1.275)';
+        
+        setTimeout(() => {
+            card.style.transform = '';
+        }, 150);
+    }
+    
+    async animatePopupClose() {
+        if (this.prefersReducedMotion) return;
+        
+        document.body.style.animation = 'slideDownFadeOut 200ms cubic-bezier(0.55, 0.055, 0.675, 0.19) forwards';
+        await new Promise(resolve => setTimeout(resolve, 200));
+    }
+    
+    triggerHapticFeedback() {
+        // Simulate haptic feedback with subtle visual feedback
+        if (this.prefersReducedMotion) return;
+        
+        const toggle = this.extensionToggle;
+        if (toggle) {
+            toggle.style.filter = 'brightness(1.1)';
+            setTimeout(() => {
+                toggle.style.filter = '';
+            }, 100);
+        }
+    }
+    
+    showExtensionError(message = 'Extension error occurred') {
+        // Show error state in popup
+        const container = document.querySelector('.container');
+        if (container) {
+            container.innerHTML = `
+                <div style="
+                    display: flex;
+                    flex-direction: column;
+                    align-items: center;
+                    justify-content: center;
+                    min-height: 400px;
+                    padding: 40px 20px;
+                    text-align: center;
+                    color: #e53e3e;
+                "> 
+                    <svg width="64" height="64" viewBox="0 0 24 24" fill="currentColor" style="margin-bottom: 16px; opacity: 0.7;">
+                        <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/>
+                    </svg>
+                    <h2 style="margin: 0 0 16px 0; color: #2d3748;">H4mzaX Extension Error</h2>
+                    <p style="margin: 0 0 24px 0; color: #718096; font-size: 14px;">${this.escapeHtml(message)}</p>
+                    <button onclick="window.close()" style="
+                        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+                        color: white;
+                        border: none;
+                        padding: 12px 24px;
+                        border-radius: 8px;
+                        cursor: pointer;
+                        font-weight: 600;
+                        font-size: 14px;
+                    ">Close</button>
+                </div>
+            `;
+        }
     }
 }
 

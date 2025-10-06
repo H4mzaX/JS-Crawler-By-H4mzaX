@@ -1,4 +1,4 @@
-// Rules based on the original JSRecon Buddy rules.js file
+// Rules based on the original JS Crawler By H4mzaX rules.js file
 // These are the core rules that provide baseline detection
 
 export const secretRules = [

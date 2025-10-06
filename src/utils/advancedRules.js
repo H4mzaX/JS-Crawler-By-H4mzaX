@@ -1,5 +1,5 @@
 /**
- * @fileoverview Advanced Rules Engine for JS Recon Buddy
+ * @fileoverview Advanced Rules Engine for JS Crawler By H4mzaX
  * Enhanced secret detection rules with improved patterns, context analysis,
  * and advanced fingerprinting techniques
  */

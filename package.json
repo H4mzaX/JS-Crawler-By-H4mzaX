@@ -1,9 +1,9 @@
 {
-  "name": "jsrecon-buddy-advanced",
+  "name": "js-crawler-by-h4mzax",
   "version": "2.0.0",
   "private": true,
   "type": "module",
-  "description": "Advanced JavaScript reconnaissance tool for bug bounty hunters",
+  "description": "Advanced JavaScript crawler tool for security research and bug bounty hunting",
   "scripts": {
     "test": "node --experimental-vm-modules node_modules/jest/bin/jest.js",
     "build": "node scripts/build.js",
@@ -36,6 +36,6 @@
     "ast",
     "crawler"
   ],
-  "author": "Advanced Security Research Team",
+  "author": "H4mzaX",
   "license": "MIT"
 }

@@ -1,5 +1,5 @@
 /**
- * @fileoverview Options page script for JS Recon Buddy Advanced
+ * @fileoverview Options page script for JS Crawler By H4mzaX Advanced
  * Handles settings management and user preferences
  */
 

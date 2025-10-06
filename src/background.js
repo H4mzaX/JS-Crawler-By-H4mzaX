@@ -1,6 +1,6 @@
 /**
  * @fileoverview H4mzaX Background Service Worker
- * Based on original JS Recon Buddy with domain-focused scanning
+ * Based on original JS Crawler By H4mzaX with domain-focused scanning
  */
 
 import { secretRules } from './utils/rules.js';

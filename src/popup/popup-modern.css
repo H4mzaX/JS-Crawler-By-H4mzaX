@@ -41,8 +41,17 @@
     --border-radius-sm: 8px;
     --border-radius-md: 12px;
     --border-radius-lg: 16px;
-    --transition-fast: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
-    --transition-spring: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    
+    /* Apple-style animations */
+    --apple-ease-out: cubic-bezier(0.25, 0.46, 0.45, 0.94);
+    --apple-ease-in: cubic-bezier(0.55, 0.055, 0.675, 0.19);
+    --apple-spring: cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    --apple-smooth: cubic-bezier(0.23, 1, 0.32, 1);
+    --apple-sharp: cubic-bezier(0.4, 0, 0.6, 1);
+    
+    --duration-fast: 200ms;
+    --duration-normal: 300ms;
+    --duration-slow: 500ms;
     
     /* Backdrop blur */
     --backdrop-blur: blur(20px);
@@ -64,6 +73,18 @@ body {
     overflow: hidden;
     font-weight: 400;
     line-height: 1.5;
+    
+    /* Smooth entrance animation */
+    animation: popupSlideIn var(--duration-slow) var(--apple-spring) forwards;
+    opacity: 0;
+    transform: translateY(20px) scale(0.95);
+}
+
+@keyframes popupSlideIn {
+    to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
 }
 
 .container {
@@ -71,6 +92,7 @@ body {
     flex-direction: column;
     min-height: 460px;
     position: relative;
+    will-change: transform;
 }
 
 /* Modern Header */
@@ -84,6 +106,19 @@ body {
     box-shadow: 0 4px 30px rgba(0, 0, 0, 0.1);
     backdrop-filter: var(--backdrop-blur);
     border-bottom: 1px solid var(--color-border-light);
+    
+    /* Smooth slide-in from top */
+    animation: headerSlideIn var(--duration-normal) var(--apple-ease-out) forwards;
+    animation-delay: 100ms;
+    opacity: 0;
+    transform: translateY(-10px);
+}
+
+@keyframes headerSlideIn {
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
 }
 
 .header h1 {
@@ -94,6 +129,14 @@ body {
     -webkit-background-clip: text;
     -webkit-text-fill-color: transparent;
     background-clip: text;
+    
+    /* Subtle breathing animation */
+    animation: titleBreathe 3s var(--apple-smooth) infinite;
+}
+
+@keyframes titleBreathe {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.02); }
 }
 
 /* Toggle Switch - n8n style */
@@ -123,7 +166,7 @@ body {
     right: 0;
     bottom: 0;
     background: linear-gradient(135deg, #e2e8f0, #cbd5e0);
-    transition: var(--transition-fast);
+    transition: all var(--duration-normal) var(--apple-spring);
     border-radius: 30px;
     box-shadow: inset 0 2px 4px rgba(0,0,0,0.1);
 }
@@ -136,9 +179,14 @@ body {
     left: 3px;
     bottom: 3px;
     background: linear-gradient(135deg, #ffffff, #f7fafc);
-    transition: var(--transition-spring);
+    transition: transform var(--duration-normal) var(--apple-spring),
+                box-shadow var(--duration-fast) var(--apple-ease-out);
     border-radius: 50%;
     box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+}
+
+.slider:hover:before {
+    box-shadow: 0 4px 16px rgba(0,0,0,0.2);
 }
 
 input:checked + .slider {
@@ -151,6 +199,10 @@ input:checked + .slider:before {
     box-shadow: 0 2px 12px rgba(0,0,0,0.2);
 }
 
+input:checked + .slider:hover:before {
+    box-shadow: 0 4px 20px rgba(102, 126, 234, 0.4);
+}
+
 /* Main Content */
 #main-content {
     flex: 1;
@@ -158,6 +210,19 @@ input:checked + .slider:before {
     background: var(--color-bg-card);
     color: var(--color-text-primary);
     position: relative;
+    
+    /* Staggered entrance animation */
+    animation: contentSlideIn var(--duration-normal) var(--apple-ease-out) forwards;
+    animation-delay: 200ms;
+    opacity: 0;
+    transform: translateY(15px);
+}
+
+@keyframes contentSlideIn {
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
 }
 
 /* Modern Buttons */
@@ -171,12 +236,15 @@ input:checked + .slider:before {
     border: none;
     border-radius: var(--border-radius-md);
     cursor: pointer;
-    transition: var(--transition-spring);
+    transition: transform var(--duration-fast) var(--apple-spring),
+                box-shadow var(--duration-fast) var(--apple-ease-out),
+                background var(--duration-fast) var(--apple-ease-out);
     text-decoration: none;
     position: relative;
     overflow: hidden;
     min-height: 44px;
     box-shadow: 0 2px 8px var(--color-shadow);
+    will-change: transform;
 }
 
 .btn::before {
@@ -187,7 +255,7 @@ input:checked + .slider:before {
     width: 100%;
     height: 100%;
     background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
-    transition: left 0.5s;
+    transition: left var(--duration-slow) var(--apple-ease-out);
 }
 
 .btn:hover::before {
@@ -201,12 +269,13 @@ input:checked + .slider:before {
 }
 
 .btn-primary:hover {
-    transform: translateY(-2px);
-    box-shadow: 0 6px 25px rgba(102, 126, 234, 0.4);
+    transform: translateY(-3px) scale(1.02);
+    box-shadow: 0 8px 32px rgba(102, 126, 234, 0.4);
 }
 
 .btn-primary:active {
-    transform: translateY(0);
+    transform: translateY(-1px) scale(0.98);
+    transition-duration: var(--duration-fast);
 }
 
 /* Icon buttons */
@@ -221,13 +290,22 @@ input:checked + .slider:before {
     border: 1px solid var(--color-border);
     border-radius: var(--border-radius-sm);
     cursor: pointer;
-    transition: var(--transition-fast);
+    transition: transform var(--duration-fast) var(--apple-spring),
+                background var(--duration-fast) var(--apple-ease-out),
+                border-color var(--duration-fast) var(--apple-ease-out);
     backdrop-filter: blur(10px);
+    will-change: transform;
 }
 
 .btn-icon:hover {
     background: rgba(255, 255, 255, 0.2);
-    transform: scale(1.05);
+    transform: scale(1.1) translateY(-1px);
+    border-color: rgba(255, 255, 255, 0.3);
+}
+
+.btn-icon:active {
+    transform: scale(0.95);
+    transition-duration: var(--duration-fast);
 }
 
 .btn-icon svg {
@@ -235,6 +313,11 @@ input:checked + .slider:before {
     height: 18px;
     fill: var(--color-text-light);
     opacity: 0.8;
+    transition: opacity var(--duration-fast) var(--apple-ease-out);
+}
+
+.btn-icon:hover svg {
+    opacity: 1;
 }
 
 /* Separator */
@@ -306,9 +389,24 @@ input:checked + .slider:before {
     padding: var(--spacing-md);
     margin-bottom: var(--spacing-md);
     box-shadow: 0 2px 12px var(--color-shadow);
-    transition: var(--transition-fast);
+    transition: transform var(--duration-fast) var(--apple-spring),
+                box-shadow var(--duration-fast) var(--apple-ease-out),
+                border-color var(--duration-fast) var(--apple-ease-out);
     position: relative;
     backdrop-filter: blur(10px);
+    will-change: transform;
+    
+    /* Entrance animation */
+    animation: cardSlideIn var(--duration-normal) var(--apple-ease-out) forwards;
+    opacity: 0;
+    transform: translateY(20px) scale(0.95);
+}
+
+@keyframes cardSlideIn {
+    to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
 }
 
 .finding-card::before {
@@ -323,8 +421,9 @@ input:checked + .slider:before {
 }
 
 .finding-card:hover {
-    transform: translateY(-2px);
-    box-shadow: 0 8px 25px var(--color-shadow);
+    transform: translateY(-4px) scale(1.02);
+    box-shadow: 0 12px 32px var(--color-shadow-strong);
+    border-color: rgba(102, 126, 234, 0.2);
 }
 
 .finding-card h2 {
@@ -380,6 +479,19 @@ input:checked + .slider:before {
     background: linear-gradient(135deg, rgba(255,255,255,0.9) 0%, rgba(255,255,255,0.8) 100%);
     border-top: 1px solid var(--color-border-light);
     backdrop-filter: var(--backdrop-blur);
+    
+    /* Slide in from bottom */
+    animation: footerSlideIn var(--duration-normal) var(--apple-ease-out) forwards;
+    animation-delay: 300ms;
+    opacity: 0;
+    transform: translateY(10px);
+}
+
+@keyframes footerSlideIn {
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
 }
 
 #version-display {
@@ -406,25 +518,133 @@ input:checked + .slider:before {
     font-weight: 500;
 }
 
-/* Animations */
+/* Enhanced Animations */
 @keyframes pulse {
-    0%, 100% { opacity: 0.8; }
-    50% { opacity: 1; }
+    0%, 100% { 
+        opacity: 0.8;
+        transform: scale(1);
+    }
+    50% { 
+        opacity: 1;
+        transform: scale(1.02);
+    }
 }
 
-@keyframes slideUp {
+/* Staggered card animations */
+.finding-card:nth-child(1) { animation-delay: 0ms; }
+.finding-card:nth-child(2) { animation-delay: 100ms; }
+.finding-card:nth-child(3) { animation-delay: 200ms; }
+.finding-card:nth-child(4) { animation-delay: 300ms; }
+.finding-card:nth-child(5) { animation-delay: 400ms; }
+.finding-card:nth-child(n+6) { animation-delay: 500ms; }
+
+/* Loading state animation */
+#loading-state {
+    animation: loadingFadeIn var(--duration-normal) var(--apple-ease-out) forwards;
+}
+
+@keyframes loadingFadeIn {
     from {
         opacity: 0;
-        transform: translateY(20px);
+        transform: scale(0.9);
     }
     to {
         opacity: 1;
-        transform: translateY(0);
+        transform: scale(1);
     }
 }
 
-.finding-card {
-    animation: slideUp 0.3s ease-out;
+/* No findings state animation */
+#no-findings {
+    animation: noFindingsBounce var(--duration-slow) var(--apple-spring) forwards;
+}
+
+@keyframes noFindingsBounce {
+    from {
+        opacity: 0;
+        transform: scale(0.8);
+    }
+    50% {
+        transform: scale(1.05);
+    }
+    to {
+        opacity: 1;
+        transform: scale(1);
+    }
+}
+
+/* Fallback animations in case main animations.css fails to load */
+@keyframes slideUpFadeIn {
+    from {
+        opacity: 0;
+        transform: translateY(30px) scale(0.95);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
+}
+
+@keyframes slideDownFadeOut {
+    from {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
+    to {
+        opacity: 0;
+        transform: translateY(-30px) scale(0.95);
+    }
+}
+
+/* Fallback animation utility classes */
+.animate-scale-in {
+    animation: scaleIn var(--duration-normal) var(--apple-spring) forwards;
+}
+
+.animate-bounce-in {
+    animation: bounceIn var(--duration-slow) var(--apple-spring) forwards;
+}
+
+.animate-fade-in {
+    animation: fadeIn var(--duration-normal) var(--apple-ease-out) forwards;
+}
+
+@keyframes scaleIn {
+    from {
+        opacity: 0;
+        transform: scale(0.8);
+    }
+    to {
+        opacity: 1;
+        transform: scale(1);
+    }
+}
+
+@keyframes bounceIn {
+    0% {
+        opacity: 0;
+        transform: scale(0.3);
+    }
+    50% {
+        opacity: 1;
+        transform: scale(1.05);
+    }
+    70% {
+        transform: scale(0.9);
+    }
+    100% {
+        opacity: 1;
+        transform: scale(1);
+    }
+}
+
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+    }
+    to {
+        opacity: 1;
+    }
 }
 
 /* Responsive */

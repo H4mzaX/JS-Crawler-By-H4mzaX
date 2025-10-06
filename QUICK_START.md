@@ -6,14 +6,14 @@
 1. Open Chrome and navigate to `chrome://extensions/`
 2. Enable "Developer mode" (toggle in top right)
 3. Click "Load unpacked"
-4. Select the folder: `/Users/ameer/Downloads/JSRecon-Buddy-Advanced`
+4. Select the folder: `/Users/ameer/Downloads/JS-Crawler-By-H4mzaX`
 5. The extension should load successfully with the "H4mzaX" icon
 
 ### Firefox:
 1. Open Firefox and navigate to `about:debugging`
 2. Click "This Firefox"
 3. Click "Load Temporary Add-on"
-4. Select the `manifest.json` file in `/Users/ameer/Downloads/JSRecon-Buddy-Advanced/`
+4. Select the `manifest.json` file in `/Users/ameer/Downloads/JS-Crawler-By-H4mzaX/`
 
 ## ✅ Extension Components
 
@@ -91,7 +91,7 @@ The extension includes all required files:
 
 ### File Structure:
 ```
-JSRecon-Buddy-Advanced/
+JS-Crawler-By-H4mzaX/
 ├── manifest.json
 ├── README.md
 ├── QUICK_START.md

@@ -111,7 +111,7 @@ src/popup/
 1. Open chrome://extensions/
 2. Enable "Developer mode"  
 3. Click "Load unpacked"
-4. Select JSRecon-Buddy-Advanced folder
+4. Select JS-Crawler-By-H4mzaX folder
 ```
 
 ### 2. Test Modern UI:

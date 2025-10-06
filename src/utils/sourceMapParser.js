@@ -41,13 +41,13 @@ export async function reconstructSource(sourceMapUrl) {
         const sourceResponse = await fetch(sourceUrl);
 
         if (!sourceResponse.ok) {
-          reconstructedSources[sourceFile] = `[JS Recon Buddy] Skipping missing source file: ${sourceUrl} (Status: ${sourceResponse.status})`
+          reconstructedSources[sourceFile] = `[JS Crawler By H4mzaX] Skipping missing source file: ${sourceUrl} (Status: ${sourceResponse.status})`
           continue;
         }
 
         reconstructedSources[sourceFile] = await sourceResponse.text();
       } catch (fetchError) {
-        console.warn(`[JS Recon Buddy] Skipping source file due to network error: ${fetchError.message}`);
+        console.warn(`[JS Crawler By H4mzaX] Skipping source file due to network error: ${fetchError.message}`);
         continue;
       }
     }

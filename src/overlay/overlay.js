@@ -185,6 +185,14 @@
      * @returns {Promise<void>}
      */
     async function createOverlay(forceRescan = false) {
+      // Check if extension context is valid
+      try {
+        chrome.runtime.getURL('test'); // Test if extension context is valid
+      } catch (error) {
+        console.error('[H4mzaX] Extension context invalidated. Please reload the page.');
+        return;
+      }
+      
       const shadowHost = document.createElement("div");
       shadowHost.id = OVERLAY_ID;
       // Fix for some websites that use styles that interfere with the overlay
@@ -210,11 +218,19 @@
       document.body.appendChild(shadowHost);
       shadowRoot = shadowHost.attachShadow({ mode: "open" });
 
-      // Use modern overlay with fallback to original if needed
-      const overlayURL = chrome.runtime.getURL("src/overlay/overlay-modern.html");
-      const cssURL = chrome.runtime.getURL("src/overlay/overlay-modern.css");
-      const fallbackOverlayURL = chrome.runtime.getURL("src/overlay/overlay.html");
-      const fallbackCssURL = chrome.runtime.getURL("src/overlay/overlay.css");
+      // Check extension context again before proceeding
+      let overlayURL, cssURL, fallbackOverlayURL, fallbackCssURL;
+      try {
+        // Use modern overlay with fallback to original if needed
+        overlayURL = chrome.runtime.getURL("src/overlay/overlay-modern.html");
+        cssURL = chrome.runtime.getURL("src/overlay/overlay-modern.css");
+        fallbackOverlayURL = chrome.runtime.getURL("src/overlay/overlay.html");
+        fallbackCssURL = chrome.runtime.getURL("src/overlay/overlay.css");
+      } catch (error) {
+        console.error('[H4mzaX] Extension context invalidated while getting URLs:', error);
+        shadowHost.remove();
+        return;
+      }
 
       // Function to load overlay with fallback
       const loadOverlay = async (htmlUrl, cssUrl, isModern = true) => {
@@ -270,38 +286,52 @@
           
           // Wait for DOM to be ready
           setTimeout(() => {
-            // Validate DOM structure first
-            validateDOMStructure();
-            
-            // Setup close button
-            const closeButton = shadowRoot.querySelector("#close-button");
-            if (closeButton) {
-              closeButton.onclick = closeOverlay;
-            } else {
-              console.warn('[H4mzaX] Close button not found in DOM');
-            }
-            
-            // Setup modern action menu
             try {
-              setupActionMenu();
+              // Validate DOM structure first
+              const isValid = validateDOMStructure();
+              
+              if (!isValid) {
+                console.warn('[H4mzaX] DOM structure validation failed, but continuing with setup');
+              }
+              
+              // Setup close button with safe access
+              const closeButton = shadowRoot?.querySelector("#close-button");
+              if (closeButton) {
+                closeButton.onclick = closeOverlay;
+                console.log('[H4mzaX] Close button configured');
+              } else {
+                console.warn('[H4mzaX] Close button not found in DOM');
+              }
+              
+              // Setup modern action menu
+              try {
+                setupActionMenu();
+                console.log('[H4mzaX] Action menu configured');
+              } catch (error) {
+                console.warn('[H4mzaX] Error setting up action menu:', error);
+              }
+              
+              // Setup advanced filters functionality
+              try {
+                setupAdvancedFilters();
+                console.log('[H4mzaX] Advanced filters configured');
+              } catch (error) {
+                console.warn('[H4mzaX] Error setting up filters:', error);
+              }
+              
+              // Setup result animations and auto-collapse - this is safe to fail
+              try {
+                setupResultAnimations();
+                console.log('[H4mzaX] Result animations configured');
+              } catch (error) {
+                console.warn('[H4mzaX] Error setting up animations:', error);
+              }
+              
+              console.log('[H4mzaX] Overlay setup completed successfully');
             } catch (error) {
-              console.warn('[H4mzaX] Error setting up action menu:', error);
+              console.error('[H4mzaX] Critical error in overlay setup:', error);
             }
-            
-            // Setup advanced filters functionality
-            try {
-              setupAdvancedFilters();
-            } catch (error) {
-              console.warn('[H4mzaX] Error setting up filters:', error);
-            }
-            
-            // Setup result animations and auto-collapse
-            try {
-              setupResultAnimations();
-            } catch (error) {
-              console.warn('[H4mzaX] Error setting up animations:', error);
-            }
-          }, 100);
+          }, 200);
           
           // Update current domain in stats
           const currentDomainEl = shadowRoot.getElementById('current-domain');
@@ -1012,33 +1042,46 @@
      * Sets up result animations and auto-collapse features
      */
     function setupResultAnimations() {
-      // Auto-collapse sections after a delay
+      // Check if shadowRoot exists and is valid
+      if (!shadowRoot) {
+        console.warn('[H4mzaX] Shadow root not available for animation setup');
+        return;
+      }
+      
+      // Auto-collapse sections after a delay, with better error handling
       setTimeout(() => {
-        const allSections = shadowRoot.querySelectorAll('.scanner-overlay__results > details');
-        if (allSections.length === 0) {
-          console.warn('[H4mzaX] No result sections found for animation setup');
-          return;
-        }
-        
-        allSections.forEach((section, index) => {
-          // Keep first 3 sections open, close the rest
-          if (index >= 3) {
-            section.open = false;
+        try {
+          const allSections = shadowRoot.querySelectorAll('.scanner-overlay__results > details');
+          if (allSections.length === 0) {
+            console.log('[H4mzaX] No result sections found yet - animations will be applied when results load');
+            return;
           }
           
-          // Add staggered animation
-          section.style.animationDelay = `${index * 50}ms`;
-        });
-        
-        // Add "Show More" button if there are many results
-        if (allSections.length > 10) {
-          try {
-            addShowMoreButton();
-          } catch (error) {
-            console.warn('[H4mzaX] Error adding show more button:', error);
+          console.log(`[H4mzaX] Setting up animations for ${allSections.length} result sections`);
+          
+          allSections.forEach((section, index) => {
+            // Keep first 3 sections open, close the rest
+            if (index >= 3) {
+              section.open = false;
+            }
+            
+            // Add staggered animation with Apple-style easing
+            section.style.animationDelay = `${index * 100}ms`;
+            section.classList.add('finding-entrance');
+          });
+          
+          // Add "Show More" button if there are many results
+          if (allSections.length > 10) {
+            try {
+              addShowMoreButton();
+            } catch (error) {
+              console.warn('[H4mzaX] Error adding show more button:', error);
+            }
           }
+        } catch (error) {
+          console.warn('[H4mzaX] Error in setupResultAnimations:', error);
         }
-      }, 1000);
+      }, 500);
     }
     
     /**
@@ -1187,9 +1230,14 @@
      * Validates that the DOM structure is properly loaded
      */
     function validateDOMStructure() {
+      if (!shadowRoot) {
+        console.error('[H4mzaX] Shadow root not available for DOM validation');
+        return false;
+      }
+      
       const requiredElements = [
         '#action-menu-toggle',
-        '#action-menu-dropdown',
+        '#action-menu-dropdown', 
         '#advanced-filters',
         '#current-domain',
         '#scan-status',
@@ -1200,12 +1248,14 @@
       
       console.log('[H4mzaX] Validating DOM structure...');
       
+      let missingElements = [];
       requiredElements.forEach(selector => {
         const element = shadowRoot.querySelector(selector);
         if (element) {
           console.log(`[H4mzaX] ✓ Found: ${selector}`);
         } else {
           console.warn(`[H4mzaX] ✗ Missing: ${selector}`);
+          missingElements.push(selector);
         }
       });
       
@@ -1223,6 +1273,14 @@
         console.log(`[H4mzaX] Header background: ${styles.background}`);
         console.log(`[H4mzaX] Header border-radius: ${styles.borderRadius}`);
       }
+      
+      if (missingElements.length > 0) {
+        console.warn(`[H4mzaX] DOM validation failed. Missing elements: ${missingElements.join(', ')}`);
+        return false;
+      }
+      
+      console.log('[H4mzaX] DOM validation passed');
+      return true;
     }
 
     runScanner();

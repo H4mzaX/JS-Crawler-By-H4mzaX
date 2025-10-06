@@ -26,7 +26,7 @@ The extension was getting stuck on "scanning" and not working properly because:
 - **Maintained** original overlay system for detailed results view
 
 ### **4. Rebranded to H4mzaX**
-- **Changed** extension name from "JS Recon Buddy Advanced" to "H4mzaX"
+- **Changed** extension name from "JS Crawler By H4mzaX Advanced" to "H4mzaX"
 - **Updated** all console logs and branding
 - **Maintained** same speed and functionality as original
 
@@ -69,4 +69,4 @@ The extension was getting stuck on "scanning" and not working properly because:
 - ❌ **External domain scanning** → ✅ **Domain-focused scanning only**
 - ❌ **Generic branding** → ✅ **H4mzaX custom branding**
 
-The extension now works exactly like the original JS Recon Buddy but with H4mzaX branding and domain-focused scanning for better performance and relevance.
+The extension now works exactly like the original JS Crawler By H4mzaX but with H4mzaX branding and domain-focused scanning for better performance and relevance.

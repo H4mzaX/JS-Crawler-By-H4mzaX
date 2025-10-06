@@ -1,15 +1,15 @@
-# JS Recon Buddy Advanced 🔍
+# JS Crawler By H4mzaX 🔍
 
-> **Next-generation JavaScript reconnaissance tool for advanced bug bounty hunters and security researchers**
+> **Next-generation JavaScript crawler tool for advanced security research and bug bounty hunters**
 
-[![Version](https://img.shields.io/badge/version-2.0.0-blue.svg)](https://github.com/your-repo/JSRecon-Buddy-Advanced)
+[![Version](https://img.shields.io/badge/version-2.0.0-blue.svg)](https://github.com/H4mzaX/JS-Crawler-By-H4mzaX)
 [![License](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE)
 [![Chrome](https://img.shields.io/badge/Chrome-Supported-4CAF50.svg)](manifest.json)
 [![Firefox](https://img.shields.io/badge/Firefox-Supported-FF5722.svg)](manifest.json)
 
 ## 🚀 What's New in Advanced Version
 
-JS Recon Buddy Advanced takes JavaScript reconnaissance to the next level with sophisticated analysis capabilities, advanced crawling methodologies, and intelligent pattern detection.
+JS Crawler By H4mzaX takes JavaScript analysis to the next level with sophisticated crawling capabilities, advanced analysis methodologies, and intelligent pattern detection.
 
 ### 🎯 Advanced Features
 
@@ -154,7 +154,7 @@ JS Recon Buddy Advanced takes JavaScript reconnaissance to the next level with s
 ## 🛠️ Installation & Usage
 
 ### Quick Install
-1. Download the [latest release](https://github.com/your-repo/JSRecon-Buddy-Advanced/releases)
+1. Download the [latest release](https://github.com/H4mzaX/JS-Crawler-By-H4mzaX/releases)
 2. Extract the ZIP file
 3. Open Chrome/Firefox extensions page
 4. Enable Developer Mode
@@ -162,8 +162,8 @@ JS Recon Buddy Advanced takes JavaScript reconnaissance to the next level with s
 
 ### From Source
 ```bash
-git clone https://github.com/your-repo/JSRecon-Buddy-Advanced.git
-cd JSRecon-Buddy-Advanced
+git clone https://github.com/H4mzaX/JS-Crawler-By-H4mzaX.git
+cd JS-Crawler-By-H4mzaX
 npm install
 npm run build
 ```
@@ -284,8 +284,8 @@ We welcome contributions! Please see our [Contributing Guide](CONTRIBUTING.md) f
 
 ### Development Setup
 ```bash
-git clone https://github.com/your-repo/JSRecon-Buddy-Advanced.git
-cd JSRecon-Buddy-Advanced
+git clone https://github.com/H4mzaX/JS-Crawler-By-H4mzaX.git
+cd JS-Crawler-By-H4mzaX
 npm install
 npm run dev
 ```
@@ -339,9 +339,9 @@ The extension checks for updates and notifies when new versions are available.
 ## 📞 Support & Community
 
 ### Getting Help
-- 📖 [Documentation](https://github.com/your-repo/JSRecon-Buddy-Advanced/wiki)
-- 💬 [Discussions](https://github.com/your-repo/JSRecon-Buddy-Advanced/discussions)
-- 🐛 [Issue Tracker](https://github.com/your-repo/JSRecon-Buddy-Advanced/issues)
+- 📖 [Documentation](https://github.com/H4mzaX/JS-Crawler-By-H4mzaX/wiki)
+- 💬 [Discussions](https://github.com/H4mzaX/JS-Crawler-By-H4mzaX/discussions)
+- 🐛 [Issue Tracker](https://github.com/H4mzaX/JS-Crawler-By-H4mzaX/issues)
 - 🐦 [Twitter Updates](https://twitter.com/your-handle)
 
 ### Community
@@ -356,15 +356,15 @@ This project is licensed under the MIT License - see the [LICENSE](LICENSE) file
 ## 🙏 Acknowledgments
 
 ### Inspiration
-- Original [JSRecon Buddy](https://github.com/TheArqsz/JSRecon-Buddy) by TheArqsz
+- Inspired by JavaScript analysis tools and security research
 - [TruffleHog Chrome Extension](https://github.com/trufflesecurity/Trufflehog-Chrome-Extension)
 - [Gitleaks](https://github.com/gitleaks/gitleaks) for secret patterns
 - Bug bounty community bookmarklets and tools
 
 ### Contributors
-- [Your Name] - Lead Developer
-- [Contributor names] - Various improvements
-- Community contributors - Bug reports and feature requests
+- H4mzaX - Lead Developer and Creator
+- Security research community - Inspiration and feedback
+- Beta testers - Quality assurance and bug reports
 
 ### Special Thanks
 - 🔐 Gitleaks team for comprehensive secret detection patterns

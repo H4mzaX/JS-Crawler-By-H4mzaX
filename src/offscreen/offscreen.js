@@ -85,7 +85,7 @@ export async function messageHandler(request, sender, sendResponse) {
       const findings = await performScan(allContentSources, deserializedRules);
       sendResponse({ status: 'success', data: findings });
     } catch (error) {
-      console.warn("[JS Recon Buddy] An error has occurred during offscreen scan:", error);
+      console.warn("[JS Crawler By H4mzaX] An error has occurred during offscreen scan:", error);
       sendResponse({ status: 'error', message: error.message });
     }
   }
